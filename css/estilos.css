@@ -117,7 +117,20 @@ button { cursor: pointer; border: none; }
 .respuesta:nth-child(3) { background: var(--verde); }
 .respuesta:nth-child(4) { background: var(--rojo); }
 .respuesta:active { transform: translateY(4px); }
-.respuesta.correcta { background: var(--amarillo) !important; color: var(--tinta); animation: salto .5s; }
+.respuesta:not(.libre).correcta { background: var(--amarillo) !important; color: var(--tinta); animation: salto .5s; }
+/* Opciones visuales: colores, formas */
+.respuesta.libre { background: #fff; display: grid; place-items: center; padding: 10px; }
+.respuesta.libre svg { width: 100%; height: 100%; }
+.respuesta.libre.correcta { box-shadow: 0 0 0 8px var(--amarillo), var(--sombra); animation: salto .5s; }
+.respuesta.color-circulo { border-radius: 50%; border: 6px solid #fff; }
+.respuesta.letra { font-size: clamp(52px, 14vw, 72px); color: var(--morado); }
+
+/* Escenas de letras, colores y formas */
+.figura-grande { font-size: clamp(110px, 32vw, 160px); line-height: 1; }
+.forma-grande { width: clamp(150px, 45vw, 220px); height: clamp(150px, 45vw, 220px); }
+.palabra { font-size: clamp(40px, 11vw, 60px); font-weight: 700; letter-spacing: 2px; }
+.palabra .inicial { color: var(--rojo); font-size: 1.25em; }
+.letra-gigante { font-size: clamp(110px, 32vw, 160px); font-weight: 700; color: var(--morado); line-height: 1; }
 .respuesta.incorrecta { opacity: .35; animation: sacude .4s; }
 
 .boton-grande {

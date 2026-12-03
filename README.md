@@ -10,8 +10,14 @@ Juegos sencillos para que un niño de 4 años aprenda jugando. Es un sitio está
 | Números | ¿Cuál es? | Reconocer el número que escucha |
 | Números | Sumar | Juntar dos grupos y contar el total |
 | Números | Restar | Ver cuántos quedan cuando algunos se van |
+| Colores | Toca el color | Reconocer el color que escucha |
+| Colores | ¿De qué color es? | Asociar cosas reales con su color |
+| Letras | Encuentra la letra | Reconocer la letra que escucha |
+| Letras | ¿Con qué letra empieza? | Sonido inicial de palabras con dibujo |
+| Formas | Toca la forma | Reconocer la forma que escucha |
+| Formas | Busca la igual | Emparejar formas aunque cambie el color |
 
-Todos los juegos hablan en español (con la voz del navegador), así que no hace falta saber leer. Cada partida tiene 5 rondas con estrellas y una celebración al final. En la portada hay ajustes para elegir números hasta 5 o hasta 10 y para apagar la voz.
+Todos los juegos hablan en español (con la voz del navegador), así que no hace falta saber leer. Cada partida tiene 5 rondas con estrellas y una celebración al final. En la portada, la sección "Para papá y mamá" ajusta el nivel: números hasta 5 o 10, 4 u 8 colores, vocales o todas las letras, 4 u 8 formas, y voz sí/no.
 
 ## Estructura
 
@@ -19,6 +25,7 @@ Todos los juegos hablan en español (con la voz del navegador), así que no hace
 index.html          portada con los temas
 css/estilos.css     estilos compartidos
 js/rafa.js          voz, sonidos, confeti y motor de juego
+js/datos.js         colores, formas, letras y palabras
 js/juegos/*.js      la lógica de cada juego
 juegos/*.html       página de cada juego
 ```

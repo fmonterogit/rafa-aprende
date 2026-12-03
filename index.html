@@ -28,11 +28,26 @@
   </section>
 
   <section class="tema">
-    <h2>🌈 Muy pronto</h2>
+    <h2>🎨 Colores</h2>
     <div class="tarjetas">
-      <div class="tarjeta pronto"><span class="icono">🔤</span>Letras<small>pronto</small></div>
-      <div class="tarjeta pronto"><span class="icono">🎨</span>Colores<small>pronto</small></div>
-      <div class="tarjeta pronto"><span class="icono">🔺</span>Formas<small>pronto</small></div>
+      <a class="tarjeta c-morado" href="juegos/colores-toca.html"><span class="icono">👂</span>Toca el color</a>
+      <a class="tarjeta c-rojo" href="juegos/colores-cual.html"><span class="icono">🍓</span>¿De qué color es?</a>
+    </div>
+  </section>
+
+  <section class="tema">
+    <h2>🔤 Letras</h2>
+    <div class="tarjetas">
+      <a class="tarjeta c-azul" href="juegos/letras-toca.html"><span class="icono">🅰️</span>Encuentra la letra</a>
+      <a class="tarjeta c-verde" href="juegos/letras-empieza.html"><span class="icono">🐝</span>¿Con qué empieza?</a>
+    </div>
+  </section>
+
+  <section class="tema">
+    <h2>🔺 Formas</h2>
+    <div class="tarjetas">
+      <a class="tarjeta c-naranja" href="juegos/formas-toca.html"><span class="icono">👂</span>Toca la forma</a>
+      <a class="tarjeta c-morado" href="juegos/formas-igual.html"><span class="icono">🔷</span>Busca la igual</a>
     </div>
   </section>
 
@@ -46,6 +61,27 @@
       </div>
     </div>
     <div class="ajuste">
+      <span>Colores</span>
+      <div class="selector" data-ajuste="colores">
+        <button type="button" data-valor='"basicos"'>4 básicos</button>
+        <button type="button" data-valor='"todos"'>8 colores</button>
+      </div>
+    </div>
+    <div class="ajuste">
+      <span>Letras</span>
+      <div class="selector" data-ajuste="letras">
+        <button type="button" data-valor='"vocales"'>Vocales</button>
+        <button type="button" data-valor='"todas"'>Todas</button>
+      </div>
+    </div>
+    <div class="ajuste">
+      <span>Formas</span>
+      <div class="selector" data-ajuste="formas">
+        <button type="button" data-valor='"basicas"'>4 básicas</button>
+        <button type="button" data-valor='"todas"'>8 formas</button>
+      </div>
+    </div>
+    <div class="ajuste">
       <span>Voz</span>
       <div class="selector" data-ajuste="voz">
         <button type="button" data-valor="true">Sí</button>
@@ -56,7 +92,7 @@
 </div>
 <script src="js/rafa.js"></script>
 <script>
-  const PREDET = { max: 5, voz: true };
+  const PREDET = { max: 5, voz: true, colores: 'basicos', letras: 'vocales', formas: 'basicas' };
   document.querySelectorAll('.selector').forEach(sel => {
     const clave = sel.dataset.ajuste;
     const pintar = () => {

@@ -161,10 +161,15 @@ const Rafa = (() => {
       escena.classList.remove('entra'); void escena.offsetWidth; escena.classList.add('entra');
       p.render(escena);
       resp.innerHTML = '';
-      p.opciones.forEach(n => {
-        const b = el('button', 'respuesta', String(n));
+      // Una opción puede ser un número/texto, o un objeto { id, dibujar(boton), etiqueta }.
+      p.opciones.forEach(o => {
+        const visual = typeof o === 'object';
+        const id = visual ? o.id : o;
+        const b = el('button', 'respuesta' + (visual ? ' libre' : ''));
         b.type = 'button';
-        b.addEventListener('click', () => elegir(n, b));
+        if (visual) { o.dibujar(b); if (o.etiqueta) b.setAttribute('aria-label', o.etiqueta); }
+        else b.textContent = String(o);
+        b.addEventListener('click', () => elegir(id, b));
         resp.appendChild(b);
       });
       decir(p.instruccion);
@@ -180,7 +185,7 @@ const Rafa = (() => {
         ronda++;
         pintarEstrellas();
         if (actual.alAcertar) actual.alAcertar(escena);
-        await decir(uno(ELOGIOS) + ' ' + (actual.frase || NUM[n]));
+        await decir(uno(ELOGIOS) + ' ' + (actual.frase || (typeof n === 'number' ? NUM[n] : '')));
         await esperar(600);
         siguiente();
       } else {
@@ -220,5 +225,17 @@ const Rafa = (() => {
     document.body.appendChild(portada);
   }
 
-  return { store, NUM, decir, sonido, activarAudio, confeti, azar, uno, el, opciones, OBJETOS, grupoContable, juego, esperar };
+  /** Toma `k` elementos distintos al azar de una lista. */
+  function varios(arr, k) {
+    const c = [...arr];
+    for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; }
+    return c.slice(0, k);
+  }
+  /** La correcta más `k-1` distractores de la lista, en orden al azar. */
+  function mezclarCon(correcta, lista, k = 3, igual = (a, b) => a === b) {
+    const otros = varios(lista.filter(x => !igual(x, correcta)), k - 1);
+    return varios([correcta, ...otros], k);
+  }
+
+  return { store, NUM, decir, varios, mezclarCon, sonido, activarAudio, confeti, azar, uno, el, opciones, OBJETOS, grupoContable, juego, esperar };
 })();
