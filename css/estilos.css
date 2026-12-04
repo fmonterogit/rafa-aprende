@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Andika:wght@700&display=swap');
 
 :root {
   --fondo: #fff8e7;
@@ -163,3 +164,103 @@ button { cursor: pointer; border: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* =========================================================
+   Juegos personalizados: niveles, teclado, bloques, escritura
+   ========================================================= */
+
+.centro { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.insignia { font-size: 13px; font-weight: 700; background: #fff; color: var(--morado); padding: 2px 10px; border-radius: 999px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60vw; }
+.portada-nivel { font-size: 20px; margin: 0; color: var(--morado); font-weight: 700; }
+.ganaste .sube { font-size: 26px; color: var(--morado); margin-top: 6px; }
+
+/* Teclado numérico */
+#respuestas.con-teclado { flex-direction: column; align-items: center; gap: 10px; }
+.pantallita {
+  min-width: 170px; height: 70px; padding: 0 20px; border-radius: 20px; background: #fff; box-shadow: var(--sombra);
+  font-size: 52px; font-weight: 700; display: grid; place-items: center; letter-spacing: 4px; color: var(--tinta);
+}
+.pantallita.vacia { color: #d0c8e6; }
+.pantallita.bien { background: var(--amarillo); animation: salto .5s; }
+.pantallita.sacude { animation: sacude .4s; }
+.teclas { display: grid; grid-template-columns: repeat(3, clamp(64px, 20vw, 84px)); gap: 8px; }
+.tecla { height: clamp(52px, 7.5vh, 64px); border-radius: 18px; background: var(--azul); color: #fff; font-size: 32px; font-weight: 700; box-shadow: 0 4px 0 rgba(58,46,92,.18); }
+.tecla:active { transform: translateY(3px); }
+.tecla.ok { background: var(--verde); }
+.tecla.borrar { background: #c5bde0; }
+
+/* Números con colores por posición */
+.numero-color { font-size: clamp(90px, 26vw, 130px); font-weight: 700; line-height: 1; letter-spacing: 4px; }
+.numero-color.chico { font-size: 56px; }
+.cifra-c { color: #e03131; } .cifra-d { color: #1c7ed6; } .cifra-u { color: #2f9e44; }
+.posicional { font-size: 20px; font-weight: 700; background: #fff; border-radius: 16px; padding: 6px 14px; box-shadow: var(--sombra); }
+.oculto { display: none !important; }
+.leyenda { font-size: 16px; opacity: .8; }
+
+/* Bloques base 10 */
+.bloques { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 14px; max-width: 560px; }
+.bl-grupo { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 5px; }
+.bl-centenas { max-width: 290px; }
+.bl-unidades { max-width: 110px; }
+.bl { padding: 0; border-radius: 3px; transition: opacity .2s, transform .2s; position: relative; }
+.bl.centena {
+  width: 52px; height: 52px; background-color: #f03e3e;
+  background-image: linear-gradient(rgba(255,255,255,.55) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.55) 1px, transparent 1px);
+  background-size: 10% 10%;
+}
+.bl.decena {
+  width: 13px; height: 72px; background-color: #1c7ed6;
+  background-image: linear-gradient(rgba(255,255,255,.6) 1px, transparent 1px); background-size: 100% 10%;
+}
+.bl.unidad { width: 15px; height: 15px; background: #37b24d; }
+.bl.contado { outline: 3px solid var(--amarillo); }
+.bl.quitado { opacity: .25; transform: scale(.85); }
+.bl.quitado::after { content: '✖'; position: absolute; inset: 0; display: grid; place-items: center; color: var(--rojo); font-size: 14px; font-weight: 700; }
+.bl.nueva { animation: entra .4s; }
+.contador-quitar { font-size: 20px; font-weight: 700; background: #fff; padding: 8px 14px; border-radius: 999px; box-shadow: var(--sombra); }
+.contador-quitar.listo { background: var(--amarillo); }
+
+/* Sumas */
+.grupo.mini { padding: 6px; gap: 2px; max-width: 150px; }
+.grupo.mini .objeto { width: 30px; height: 30px; font-size: 22px; border-radius: 8px; }
+.grupo.mini .objeto.contado::after { width: 18px; height: 18px; font-size: 11px; top: -4px; right: -4px; }
+.signo.chico { font-size: 32px; }
+.ayuda { font-size: 20px; font-weight: 700; padding: 10px 18px; border-radius: 999px; background: #fff3bf; box-shadow: var(--sombra); }
+.ayuda:disabled { opacity: .4; }
+.paso { font-size: 30px; font-weight: 700; line-height: 1.5; }
+.paso .marca { color: var(--morado); }
+
+/* Escritura */
+.lienzo { background: #fff; border-radius: 24px; box-shadow: var(--sombra); touch-action: none; }
+.lienzo.bien { box-shadow: 0 0 0 6px var(--amarillo), var(--sombra); }
+#respuestas.con-interaccion { gap: 12px; }
+#respuestas.con-interaccion .boton-grande { font-size: 24px; padding: 14px 24px; }
+.figura-mediana { font-size: 64px; line-height: 1; background: none; }
+.ranuras { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.ranura {
+  width: clamp(44px, 12vw, 60px); height: clamp(56px, 15vw, 72px); border-bottom: 5px solid var(--morado);
+  font-family: Andika, 'Fredoka', sans-serif; font-size: clamp(38px, 10vw, 52px); font-weight: 700; display: grid; place-items: center;
+}
+.ranura.llena { color: var(--morado); animation: salto .4s; }
+.fichas { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 480px; }
+.ficha {
+  width: clamp(56px, 16vw, 72px); height: clamp(56px, 16vw, 72px); border-radius: 18px; background: var(--naranja); color: #fff;
+  font-family: Andika, 'Fredoka', sans-serif; font-size: clamp(32px, 9vw, 42px); font-weight: 700; box-shadow: var(--sombra);
+}
+.ficha.usada { opacity: .2; }
+.ficha.sacude { animation: sacude .4s; }
+
+/* Portada: sección personalizada y panel de niveles */
+.para-rafa { background: linear-gradient(135deg, #f3f0ff, #e7f5ff); border-radius: 32px; padding: 8px 16px 20px; margin-top: 8px; }
+.para-rafa > h2 { font-size: 30px; margin: 12px 4px 0; }
+.para-rafa > p { margin: 2px 4px 8px; opacity: .75; font-size: 16px; }
+.tema.sub h3 { font-size: 22px; margin: 16px 4px 10px; }
+.tarjeta .nivel { font-size: 13px; font-weight: 500; background: rgba(255,255,255,.3); border-radius: 999px; padding: 2px 10px; }
+.niveles { display: grid; gap: 8px; }
+.nivel-fila { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1edf9; }
+.nivel-fila .nombre { font-weight: 700; font-size: 17px; }
+.nivel-fila .detalle { font-size: 14px; opacity: .7; grid-column: 1; }
+.nivel-fila .controles { grid-row: 1 / span 2; grid-column: 2; display: flex; align-items: center; gap: 6px; }
+.nivel-fila .controles button { width: 40px; height: 40px; border-radius: 50%; background: #f1edf9; font-size: 22px; font-weight: 700; }
+.nivel-fila .controles span { min-width: 22px; text-align: center; font-weight: 700; font-size: 20px; }
+.enlace-reinicio { margin-top: 12px; background: none; color: var(--rojo); font-size: 15px; text-decoration: underline; }

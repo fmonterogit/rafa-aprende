@@ -2,7 +2,24 @@
 
 Juegos sencillos para que un niño de 4 años aprenda jugando. Es un sitio estático (HTML, CSS y JavaScript sin dependencias) publicado con GitHub Pages.
 
-## Juegos
+## Para Rafa (personalizados, con niveles)
+
+Juegos a la medida de su nivel. Cada juego empieza en el nivel indicado en `js/perfil.js`. **Sube un nivel** al terminar una partida con 0 o 1 errores, y **baja uno** (sin decírselo) si tuvo 6 errores o más. En la portada, en "Para papá y mamá", se ve el nivel de cada juego y se puede cambiar a mano.
+
+| Juego | Niveles | Empieza en |
+|---|---|---|
+| Números grandes (escucha y elige) | 10–99 · 100–699 · 700–999 · 700–999 difícil (4 opciones confusas) | 3 |
+| Bloques (centenas, decenas, unidades → escribe el número) | hasta 99 · 100–499 · 500–999 · con ceros | 2 |
+| Suma de tres (con ayuda paso a paso) | 3 chicos ≤20 · 3 chicos · 1 grande + 2 chicos · 2 grandes + 1 chico · 3 grandes | 1 |
+| Restas (bloques que se quitan; romper una decena) | quitar unidades · quitar decenas · 2 cifras sin prestar · prestando 1 cifra · prestando 2 cifras | 1 |
+| Escribe letras (repasar con el dedo) | vocales · consonantes · vocales minúsculas · consonantes minúsculas | 2 |
+| Escribe números | 0–9 · 10–99 · 100–999 | 2 |
+| Escribe palabras | 3 letras · 4 letras · 5–6 letras | 1 |
+| Arma la palabra (fichas en orden) | 3 letras · 4 letras · +1 letra extra · +2 extras | 1 |
+
+La escritura se revisa sola: compara el trazo con la letra guía (cuánto se repasó y cuánto se salió).
+
+## Más juegos
 
 | Tema | Juego | Qué practica |
 |---|---|---|
@@ -25,7 +42,9 @@ Todos los juegos hablan en español (con la voz del navegador), así que no hace
 index.html          portada con los temas
 css/estilos.css     estilos compartidos
 js/rafa.js          voz, sonidos, confeti y motor de juego
-js/datos.js         colores, formas, letras y palabras
+js/datos.js         colores, formas, letras, palabras y bloques
+js/perfil.js        nivel inicial de cada juego personalizado
+js/trazo.js         lienzo para repasar con el dedo
 js/juegos/*.js      la lógica de cada juego
 juegos/*.html       página de cada juego
 ```

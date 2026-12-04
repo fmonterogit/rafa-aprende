@@ -17,6 +17,39 @@
     <p class="sub">¡Aprender jugando!</p>
   </header>
 
+  <section class="para-rafa">
+    <h2>⭐ Para Rafa</h2>
+    <p>Juegos a su medida. El nivel sube solo cuando le va bien.</p>
+
+    <section class="tema sub">
+      <h3>🔢 Números grandes</h3>
+      <div class="tarjetas">
+        <a class="tarjeta c-azul" data-juego="numeros-grandes" href="juegos/numeros-grandes.html"><span class="icono">👂</span>¿Cuál es?</a>
+        <a class="tarjeta c-rojo" data-juego="bloques" href="juegos/bloques.html"><span class="icono">🧱</span>Bloques</a>
+      </div>
+    </section>
+
+    <section class="tema sub">
+      <h3>➕ Sumas y restas</h3>
+      <div class="tarjetas">
+        <a class="tarjeta c-verde" data-juego="suma-tres" href="juegos/suma-tres.html"><span class="icono">➕</span>Suma de tres</a>
+        <a class="tarjeta c-naranja" data-juego="restas" href="juegos/restas.html"><span class="icono">➖</span>Restas</a>
+      </div>
+    </section>
+
+    <section class="tema sub">
+      <h3>✏️ A escribir</h3>
+      <div class="tarjetas">
+        <a class="tarjeta c-morado" data-juego="escribe-letras" href="juegos/escribe-letras.html"><span class="icono">✏️</span>Letras</a>
+        <a class="tarjeta c-azul" data-juego="escribe-numeros" href="juegos/escribe-numeros.html"><span class="icono">🔢</span>Números</a>
+        <a class="tarjeta c-rojo" data-juego="escribe-palabras" href="juegos/escribe-palabras.html"><span class="icono">📝</span>Palabras</a>
+        <a class="tarjeta c-verde" data-juego="arma-palabra" href="juegos/arma-palabra.html"><span class="icono">🧩</span>Arma la palabra</a>
+      </div>
+    </section>
+  </section>
+
+  <h2 style="font-size:28px;margin:32px 4px 0">🎈 Más juegos</h2>
+
   <section class="tema">
     <h2>🔢 Números</h2>
     <div class="tarjetas">
@@ -53,6 +86,16 @@
 
   <section class="padres" aria-label="Ajustes para papá y mamá">
     <h2>👨‍👩‍👦 Para papá y mamá</h2>
+    <h3 style="margin:20px 0 4px">📈 Nivel de Rafa</h3>
+    <div class="niveles" id="niveles"></div>
+    <button class="enlace-reinicio" id="reiniciar" type="button">Volver a los niveles iniciales</button>
+    <div class="ajuste">
+      <span>Escribir en</span>
+      <div class="selector" data-ajuste="mayusculas">
+        <button type="button" data-valor="true">MAYÚSCULAS</button>
+        <button type="button" data-valor="false">minúsculas</button>
+      </div>
+    </div>
     <div class="ajuste">
       <span>Números hasta</span>
       <div class="selector" data-ajuste="max">
@@ -91,8 +134,9 @@
   </section>
 </div>
 <script src="js/rafa.js"></script>
+<script src="js/perfil.js"></script>
 <script>
-  const PREDET = { max: 5, voz: true, colores: 'basicos', letras: 'vocales', formas: 'basicas' };
+  const PREDET = { max: 5, voz: true, colores: 'basicos', letras: 'vocales', formas: 'basicas', mayusculas: true };
   document.querySelectorAll('.selector').forEach(sel => {
     const clave = sel.dataset.ajuste;
     const pintar = () => {
@@ -108,6 +152,47 @@
     });
     pintar();
   });
+
+  // ---------- Niveles de los juegos personalizados ----------
+  function pintarNiveles() {
+    const cont = document.getElementById('niveles');
+    cont.innerHTML = '';
+    Object.entries(PERFIL.juegos).forEach(([id, j]) => {
+      const nv = Rafa.nivel.get(id);
+      const hist = Rafa.store.get('hist:' + id, []);
+      const ult = hist[hist.length - 1];
+      const fila = Rafa.el('div', 'nivel-fila');
+      fila.appendChild(Rafa.el('div', 'nombre', j.icono + ' ' + j.nombre));
+      const det = 'Nivel ' + nv + ' de ' + j.niveles.length + ': ' + j.niveles[nv - 1] +
+        (ult ? ' · última vez ' + ult.errores + (ult.errores === 1 ? ' error' : ' errores') + ', ' + hist.length + (hist.length === 1 ? ' partida' : ' partidas') : '');
+      fila.appendChild(Rafa.el('div', 'detalle', det));
+      const ctr = Rafa.el('div', 'controles');
+      const menos = Rafa.el('button', null, '−'), mas = Rafa.el('button', null, '+');
+      menos.type = mas.type = 'button';
+      menos.setAttribute('aria-label', 'Bajar nivel de ' + j.nombre);
+      mas.setAttribute('aria-label', 'Subir nivel de ' + j.nombre);
+      menos.disabled = nv <= 1; mas.disabled = nv >= j.niveles.length;
+      menos.onclick = () => { Rafa.nivel.set(id, nv - 1); pintarNiveles(); };
+      mas.onclick = () => { Rafa.nivel.set(id, nv + 1); pintarNiveles(); };
+      ctr.append(menos, Rafa.el('span', null, String(nv)), mas);
+      fila.appendChild(ctr);
+      cont.appendChild(fila);
+    });
+    // Nivel actual en cada tarjeta
+    document.querySelectorAll('[data-juego]').forEach(a => {
+      const id = a.dataset.juego;
+      let n = a.querySelector('.nivel');
+      if (!n) { n = Rafa.el('span', 'nivel'); a.appendChild(n); }
+      n.textContent = 'Nivel ' + Rafa.nivel.get(id);
+    });
+  }
+  document.getElementById('reiniciar').addEventListener('click', () => {
+    if (!confirm('¿Volver todos los juegos de Rafa a su nivel inicial?')) return;
+    Object.keys(PERFIL.juegos).forEach(id => Rafa.nivel.reiniciar(id));
+    pintarNiveles();
+  });
+  pintarNiveles();
+  window.addEventListener('pageshow', pintarNiveles);
 </script>
 </body>
 </html>

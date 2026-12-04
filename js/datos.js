@@ -87,9 +87,78 @@ const Datos = (() => {
     dibujar(b) { b.classList.add('letra'); b.textContent = l; },
   });
 
+  // ---------- Valor posicional (centenas, decenas, unidades) ----------
+  const partes = n => ({ c: Math.floor(n / 100), d: Math.floor((n % 100) / 10), u: n % 10 });
+  const plural = (k, uno, varios) => k + ' ' + (k === 1 ? uno : varios);
+  /** "7 centenas, 4 decenas y 1 unidad" (omite las que son cero salvo que se pida). */
+  function textoPosicional(n, conCeros = false) {
+    const { c, d, u } = partes(n);
+    const t = [];
+    if (n >= 100) t.push(plural(c, 'centena', 'centenas'));
+    if (n >= 10 && (d || conCeros)) t.push(plural(d, 'decena', 'decenas'));
+    if (u || conCeros || n < 10) t.push(plural(u, 'unidad', 'unidades'));
+    return t.length > 1 ? t.slice(0, -1).join(', ') + ' y ' + t[t.length - 1] : t[0];
+  }
+  /** Número con cada cifra de su color: centenas rojo, decenas azul, unidades verde. */
+  function numeroColores(n, clase = 'numero-color') {
+    const s = String(n);
+    const nombres = ['u', 'd', 'c'];
+    const cont = Rafa.el('div', clase);
+    [...s].forEach((ch, i) => cont.appendChild(Rafa.el('span', 'cifra-' + nombres[s.length - 1 - i], ch)));
+    return cont;
+  }
+  /**
+   * Bloques base 10. Si `contar` es true, tocar un bloque dice cuánto va en su grupo
+   * (cien, doscientos… / diez, veinte… / uno, dos…).
+   */
+  function bloques(n, contar = true) {
+    const { c, d, u } = partes(n);
+    const cont = Rafa.el('div', 'bloques');
+    [['centena', c, 100], ['decena', d, 10], ['unidad', u, 1]].forEach(([tipo, k, valor]) => {
+      if (!k) return;
+      const g = Rafa.el('div', 'bl-grupo bl-' + tipo + 's');
+      let cuenta = 0;
+      for (let i = 0; i < k; i++) {
+        const b = Rafa.el('button', 'bl ' + tipo);
+        b.type = 'button';
+        b.setAttribute('aria-label', tipo);
+        if (contar) b.addEventListener('click', () => {
+          if (b.classList.contains('contado')) return;
+          b.classList.add('contado');
+          cuenta++;
+          Rafa.sonido('toque');
+          Rafa.decir(String(cuenta * valor));
+        });
+        g.appendChild(b);
+      }
+      cont.appendChild(g);
+    });
+    return cont;
+  }
+
+  // ---------- Palabras para escribir y armar ----------
+  // En minúscula salvo nombres propios.
+  const PALABRAS_ESCRITURA = [
+    ['sol', '☀️'], ['oso', '🐻'], ['pan', '🍞'], ['mar', '🌊'], ['pez', '🐟'], ['luz', '💡'], ['uva', '🍇'], ['ave', '🐦'], ['dos', '✌️'],
+    ['casa', '🏠'], ['luna', '🌙'], ['gato', '🐱'], ['pato', '🦆'], ['mono', '🐒'], ['rana', '🐸'], ['pera', '🍐'], ['nube', '☁️'],
+    ['foca', '🦭'], ['tren', '🚂'], ['mano', '✋'], ['dado', '🎲'], ['bota', '👢'], ['loro', '🦜'], ['vaca', '🐄'], ['lobo', '🐺'],
+    ['Rafa', '🦖'], ['mamá', '👩'], ['papá', '👨'],
+    ['perro', '🐶'], ['fresa', '🍓'], ['barco', '⛵'], ['cebra', '🦓'], ['limón', '🍋'], ['ratón', '🐭'], ['tigre', '🐯'],
+    ['globo', '🎈'], ['libro', '📖'], ['pelota', '⚽'], ['conejo', '🐰'], ['zapato', '👟'], ['camión', '🚚'], ['helado', '🍦'],
+  ];
+  const largo = p => [...p].length;
+  /** Palabras cuyo largo está entre `min` y `max`. */
+  const palabrasDeLargo = (min, max) => PALABRAS_ESCRITURA.filter(([p]) => largo(p) >= min && largo(p) <= max);
+  /** Aplica la preferencia MAYÚSCULAS / minúsculas (por defecto mayúsculas). */
+  const enCaja = t => (Rafa.store.get('mayusculas', true) ? t.toUpperCase() : t);
+  /** Nombre en voz alta de una letra, también con tilde (Á → a). */
+  const nombreLetra = l => NOMBRE_LETRA[l.toUpperCase().normalize('NFD').charAt(0)] || l;
+
   return {
     COLORES, coloresActivos, opcionColor,
     FORMAS, PINTURAS, formasActivas, svgForma, opcionForma,
     VOCALES, ABECEDARIO, NOMBRE_LETRA, PALABRAS, inicial, letrasActivas, palabrasActivas, opcionLetra,
+    partes, textoPosicional, numeroColores, bloques,
+    PALABRAS_ESCRITURA, palabrasDeLargo, enCaja, nombreLetra,
   };
 })();

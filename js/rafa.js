@@ -111,8 +111,8 @@ const Rafa = (() => {
    * Dibuja un grupo de objetos que el niño puede tocar para contar en voz alta.
    * `contador` se comparte entre grupos (para contar todo en una suma).
    */
-  function grupoContable(cantidad, emoji, contador) {
-    const g = el('div', 'grupo');
+  function grupoContable(cantidad, emoji, contador, clase = '') {
+    const g = el('div', 'grupo ' + clase);
     for (let i = 0; i < cantidad; i++) {
       const b = el('button', 'objeto', emoji);
       b.type = 'button';
@@ -130,17 +130,81 @@ const Rafa = (() => {
     return g;
   }
 
+  // ---------- Niveles y progreso ----------
+  // Los niveles iniciales y sus nombres vienen de js/perfil.js (PERFIL.juegos).
+  const infoJuego = id => (typeof PERFIL !== 'undefined' && PERFIL.juegos[id]) || null;
+  const nivel = {
+    get(id) {
+      const info = infoJuego(id);
+      const n = store.get('nivel:' + id, info ? info.inicial : 1);
+      return info ? Math.max(1, Math.min(n, info.niveles.length)) : n;
+    },
+    set(id, n) { store.set('nivel:' + id, n); },
+    reiniciar(id) { try { localStorage.removeItem('rafa:nivel:' + id); localStorage.removeItem('rafa:hist:' + id); } catch {} },
+  };
+  function registrar(id, datos) {
+    const h = store.get('hist:' + id, []);
+    h.push(datos);
+    store.set('hist:' + id, h.slice(-30));
+  }
+
+  // ---------- Teclado numérico (para escribir respuestas) ----------
+  function teclado(cont, alEnviar, largo = 4) {
+    const caja = el('div', 'pantallita vacia', '·');
+    caja.setAttribute('aria-live', 'polite');
+    const rejilla = el('div', 'teclas');
+    let valor = '';
+    const pintar = () => { caja.textContent = valor || '·'; caja.classList.toggle('vacia', !valor); };
+    const api = {
+      limpiar() { valor = ''; pintar(); },
+      sacudir() { caja.classList.remove('sacude'); void caja.offsetWidth; caja.classList.add('sacude'); },
+      mostrar(v) { valor = String(v); pintar(); caja.classList.add('bien'); },
+    };
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '✔'].forEach(t => {
+      const b = el('button', 'tecla' + (t === '✔' ? ' ok' : t === '⌫' ? ' borrar' : ''), t);
+      b.type = 'button';
+      b.setAttribute('aria-label', t === '✔' ? 'Listo' : t === '⌫' ? 'Borrar' : t);
+      b.addEventListener('click', () => {
+        activarAudio();
+        if (t === '⌫') { valor = valor.slice(0, -1); pintar(); return; }
+        if (t === '✔') { if (valor) alEnviar(Number(valor), api); else decir('Primero escribe el número.'); return; }
+        if (valor.length < largo) { valor = (valor === '0' ? '' : valor) + t; sonido('toque'); }
+        pintar();
+      });
+      rejilla.appendChild(b);
+    });
+    cont.append(caja, rejilla);
+    return api;
+  }
+
   // ---------- Motor de juego ----------
   /**
-   * cfg.titulo, cfg.rondas, cfg.nueva(ronda, max) -> {
-   *   respuesta, opciones, instruccion, frase?, render(stage), alAcertar?(stage)
-   * }
+   * cfg: { titulo, icono, rondas?, id? (juego con niveles, ver perfil.js),
+   *        nueva(ronda, max, nivel) -> pregunta }
+   * pregunta: { clave, respuesta, instruccion, frase?, render(escena), alAcertar?(escena), pista?(escena),
+   *   y UNA forma de responder:
+   *     opciones: [valor | {id, dibujar(boton), etiqueta}]
+   *     teclado: true (escribe un número; `largo` = cifras máximas)
+   *     interaccion(contenedor, { acierto(), error(mensaje?) }) }
    */
   function juego(cfg) {
     const total = cfg.rondas || 5;
     const $ = s => document.querySelector(s);
     const estrellas = $('#estrellas'), escena = $('#escena'), resp = $('#respuestas');
-    let ronda = 0, actual = null, bloqueado = false, ultima = null;
+    let ronda = 0, actual = null, bloqueado = false, ultima = null, errores = 0, erroresPregunta = 0;
+    const info = cfg.id ? infoJuego(cfg.id) : null;
+    let nv = info ? nivel.get(cfg.id) : 1;
+
+    // Insignia de nivel bajo las estrellas
+    let insignia = null;
+    if (info) {
+      const centro = el('div', 'centro');
+      estrellas.replaceWith(centro);
+      insignia = el('div', 'insignia');
+      centro.append(estrellas, insignia);
+    }
+    const pintarNivel = () => { if (insignia) insignia.textContent = 'Nivel ' + nv + ' · ' + info.niveles[nv - 1]; };
+    pintarNivel();
 
     $('#repetir').addEventListener('click', () => { activarAudio(); if (actual) decir(actual.instruccion); });
 
@@ -152,66 +216,93 @@ const Rafa = (() => {
     function siguiente() {
       if (ronda >= total) return fin();
       bloqueado = false;
+      erroresPregunta = 0;
       const max = store.get('max', 5);
       let p;
-      for (let t = 0; t < 10; t++) { p = cfg.nueva(ronda, max); if (p.clave !== ultima) break; }
+      for (let t = 0; t < 10; t++) { p = cfg.nueva(ronda, max, nv); if (p.clave !== ultima) break; }
       ultima = p.clave;
       actual = p;
       escena.innerHTML = '';
       escena.classList.remove('entra'); void escena.offsetWidth; escena.classList.add('entra');
       p.render(escena);
       resp.innerHTML = '';
-      // Una opción puede ser un número/texto, o un objeto { id, dibujar(boton), etiqueta }.
-      p.opciones.forEach(o => {
-        const visual = typeof o === 'object';
-        const id = visual ? o.id : o;
-        const b = el('button', 'respuesta' + (visual ? ' libre' : ''));
-        b.type = 'button';
-        if (visual) { o.dibujar(b); if (o.etiqueta) b.setAttribute('aria-label', o.etiqueta); }
-        else b.textContent = String(o);
-        b.addEventListener('click', () => elegir(id, b));
-        resp.appendChild(b);
-      });
+      resp.className = '';
+      if (p.opciones) {
+        // Una opción puede ser un número/texto, o un objeto { id, dibujar(boton), etiqueta }.
+        p.opciones.forEach(o => {
+          const visual = typeof o === 'object';
+          const id = visual ? o.id : o;
+          const b = el('button', 'respuesta' + (visual ? ' libre' : ''));
+          b.type = 'button';
+          if (visual) { o.dibujar(b); if (o.etiqueta) b.setAttribute('aria-label', o.etiqueta); }
+          else b.textContent = String(o);
+          b.addEventListener('click', () => responder(id === p.respuesta, b));
+          resp.appendChild(b);
+        });
+      } else if (p.teclado) {
+        resp.className = 'con-teclado';
+        teclado(resp, (v, t) => responder(v === p.respuesta, null, t), p.largo || 4);
+      } else if (p.interaccion) {
+        resp.className = 'con-interaccion';
+        p.interaccion(resp, { acierto: () => responder(true), error: msg => responder(false, null, null, msg) });
+      }
       decir(p.instruccion);
     }
 
-    async function elegir(n, b) {
+    async function responder(ok, boton, tec, msg) {
       if (bloqueado) return;
       activarAudio();
-      if (n === actual.respuesta) {
+      if (ok) {
         bloqueado = true;
-        b.classList.add('correcta');
+        if (boton) boton.classList.add('correcta');
+        if (tec) tec.mostrar(actual.respuesta);
         sonido('bien');
         ronda++;
         pintarEstrellas();
         if (actual.alAcertar) actual.alAcertar(escena);
-        await decir(uno(ELOGIOS) + ' ' + (actual.frase || (typeof n === 'number' ? NUM[n] : '')));
+        const r = actual.respuesta;
+        await decir(uno(ELOGIOS) + ' ' + (actual.frase || (typeof r === 'number' ? (NUM[r] || String(r)) : '')));
         await esperar(600);
         siguiente();
       } else {
-        b.classList.add('incorrecta');
-        b.disabled = true;
+        errores++;
+        erroresPregunta++;
+        if (boton) { boton.classList.add('incorrecta'); boton.disabled = true; }
+        if (tec) { tec.sacudir(); tec.limpiar(); }
         sonido('mal');
-        decir('¡Casi! Intenta otra vez.');
+        decir(msg || '¡Casi! Intenta otra vez.');
+        if (erroresPregunta === 2 && actual.pista) actual.pista(escena);
       }
     }
 
     function fin() {
       actual = null;
+      let cambio = '';
+      if (info) {
+        registrar(cfg.id, { fecha: Date.now(), nivel: nv, errores });
+        // Sube de nivel si casi no se equivocó; baja (sin anunciarlo) si le costó mucho.
+        if (errores <= 1 && nv < info.niveles.length) { nv++; cambio = '¡Subiste al nivel ' + nv + '!'; }
+        else if (errores >= 6 && nv > 1) nv--;
+        nivel.set(cfg.id, nv);
+        pintarNivel();
+      }
+      errores = 0;
       sonido('fiesta');
       confeti();
       escena.innerHTML = '';
       const w = el('div', 'ganaste');
-      w.appendChild(el('div', 'trofeo', '🏆'));
+      w.appendChild(el('div', 'trofeo', cambio ? '🚀' : '🏆'));
       w.appendChild(el('p', null, '¡Muy bien, Rafa!'));
+      if (cambio) w.appendChild(el('p', 'sube', cambio));
       escena.appendChild(w);
       resp.innerHTML = '';
+      resp.className = '';
       const otra = el('button', 'boton-grande', '🔁 Otra vez');
       otra.addEventListener('click', () => { activarAudio(); ronda = 0; pintarEstrellas(); siguiente(); });
       const inicio = el('a', 'boton-grande secundario', '🏠 Inicio');
       inicio.href = '../index.html';
       resp.append(otra, inicio);
-      decir('¡Lo lograste, Rafa! ¡Eres un campeón!');
+      decir('¡Lo lograste, Rafa! ¡Eres un campeón!' + (cambio ? ' ' + cambio : ''));
     }
 
     // Pantalla de inicio: el audio en celulares necesita un primer toque.
@@ -219,6 +310,7 @@ const Rafa = (() => {
     const portada = el('div', 'portada');
     portada.appendChild(el('div', 'portada-icono', cfg.icono || '🎲'));
     portada.appendChild(el('h1', null, cfg.titulo));
+    if (info) portada.appendChild(el('p', 'portada-nivel', 'Nivel ' + nv + ' · ' + info.niveles[nv - 1]));
     const jugar = el('button', 'boton-grande', '▶ ¡Jugar!');
     jugar.addEventListener('click', () => { activarAudio(); portada.remove(); siguiente(); });
     portada.appendChild(jugar);
@@ -237,5 +329,5 @@ const Rafa = (() => {
     return varios([correcta, ...otros], k);
   }
 
-  return { store, NUM, decir, varios, mezclarCon, sonido, activarAudio, confeti, azar, uno, el, opciones, OBJETOS, grupoContable, juego, esperar };
+  return { store, NUM, decir, varios, mezclarCon, sonido, activarAudio, confeti, azar, uno, el, opciones, OBJETOS, grupoContable, juego, esperar, nivel, teclado };
 })();
