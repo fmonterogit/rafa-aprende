@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff8e7">
+<meta name="robots" content="noindex">
+<title>Progreso · Rafa aprende</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📊</text></svg>">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body class="progreso">
+<div class="inicio">
+  <div class="barra">
+    <a class="redondo" href="index.html" aria-label="Inicio">🏠</a>
+    <h1 class="titulo-progreso">📊 Progreso de Rafa</h1>
+    <span style="width:60px"></span>
+  </div>
+
+  <div class="selector periodo" id="periodo" role="group" aria-label="Período">
+    <button type="button" data-dias="1">Hoy</button>
+    <button type="button" data-dias="7">7 días</button>
+    <button type="button" data-dias="30">30 días</button>
+    <button type="button" data-dias="0">Todo</button>
+  </div>
+
+  <div id="vacio" class="tarjeta-datos oculto">
+    <p>Todavía no hay ejercicios registrados en este período. Los datos aparecen aquí apenas Rafa juega.</p>
+  </div>
+
+  <div id="contenido">
+    <section class="resumen" id="resumen"></section>
+
+    <section class="tarjeta-datos">
+      <h2>🎯 Meta de letras</h2>
+      <p class="nota" id="meta-texto"></p>
+      <div class="barras-dias" id="meta-dias"></div>
+    </section>
+
+    <section class="tarjeta-datos">
+      <h2>🎈 ¿Qué eligió jugar?</h2>
+      <p class="nota">Minutos activos por tema.</p>
+      <div class="barras" id="temas"></div>
+    </section>
+
+    <section class="tarjeta-datos">
+      <h2>🧠 Habilidades</h2>
+      <p class="nota">Aciertos a la primera. Primero lo que más le cuesta (con 3 o más ejercicios).</p>
+      <div class="barras" id="habilidades"></div>
+    </section>
+
+    <section class="tarjeta-datos">
+      <h2>🧗 Lo que más le costó</h2>
+      <div id="dificiles"></div>
+    </section>
+
+    <section class="tarjeta-datos">
+      <h2>🎮 Por juego</h2>
+      <div class="tabla-envoltura"><table class="tabla" id="juegos"></table></div>
+    </section>
+  </div>
+
+  <section class="tarjeta-datos">
+    <h2>☁️ Hoja de Google</h2>
+    <p class="nota" id="sync"></p>
+    <button class="boton-chico" type="button" id="enviar-ya">Enviar ahora</button>
+  </section>
+
+  <section class="tarjeta-datos">
+    <h2>💾 Exportar</h2>
+    <p class="nota">Descarga todo lo registrado en este teléfono.</p>
+    <button class="boton-chico" type="button" id="csv">Descargar CSV</button>
+    <button class="boton-chico" type="button" id="json">Descargar JSON</button>
+  </section>
+</div>
+
+<script src="js/rafa.js"></script>
+<script src="js/perfil.js"></script>
+<script src="js/metricas.js"></script>
+<script>
+// Nombres legibles para las habilidades registradas.
+const HABILIDAD = {
+  'reconocer-numero': 'Reconocer números', 'mayor-700': 'Números de 700 a 999', '3-cifras': 'Números de 100 a 699',
+  '2-cifras': 'Números de 2 cifras', 'con-cero': 'Números con cero (704, 740)', 'con-ceros': 'Bloques con ceros',
+  'valor-posicional': 'Valor posicional', desordenado: 'Bloques desordenados', 'agrupar-unidades': 'Agrupar 10 unidades',
+  'construir-numero': 'Armar números con bloques',
+  'suma-3': 'Sumas de 3 números', 'pasa-decena': 'Sumas que pasan la decena', 'sin-pasar-decena': 'Sumas sin pasar la decena',
+  'numeros-chicos': 'Sumas con números chicos', 'con-2-cifras': 'Sumas con 2 cifras',
+  resta: 'Restas', prestando: 'Restas prestando', 'sin-prestar': 'Restas sin prestar',
+  'resta-1-cifra': 'Restar 1 cifra', 'resta-2-cifras': 'Restar 2 cifras',
+  'escribir-letra': 'Escribir letras', mayuscula: 'Letras mayúsculas', minuscula: 'Letras minúsculas',
+  vocal: 'Escribir vocales', consonante: 'Escribir consonantes', 'escribir-numero': 'Escribir números',
+  'escribir-palabra': 'Escribir palabras', deletrear: 'Armar palabras con letras',
+  silabas: 'Sílabas', 'misma-consonante': 'Sílabas: cambia la vocal', 'misma-vocal': 'Sílabas: cambia la consonante', mezcla: 'Sílabas mezcladas',
+};
+const nombreHab = h => HABILIDAD[h] || h.replace(/^palabra-(\d)-letras$/, 'Palabras de $1 letras').replace(/^palabra-(\d)-silabas$/, 'Palabras de $1 sílabas').replace(/^(\d)-cifras$/, 'Escribir $1 cifras');
+const nombreJuego = id => (PERFIL.juegos[id] && PERFIL.juegos[id].nombre) || ({
+  contar: 'Contar', encuentra: '¿Cuál es? (1–10)', sumar: 'Sumar', restar: 'Restar', 'colores-toca': 'Toca el color',
+  'colores-cual': '¿De qué color es?', 'letras-toca': 'Encuentra la letra', 'letras-empieza': '¿Con qué letra empieza?',
+  'formas-toca': 'Toca la forma', 'formas-igual': 'Busca la igual' }[id] || id);
+const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+const min = ms => Math.round(ms / 6000) / 10;
+const el = Rafa.el;
+
+let dias = Rafa.store.get('progreso-dias', 7);
+
+function filtrar(ev) {
+  if (!dias) return ev;
+  const desde = new Date(); desde.setHours(0, 0, 0, 0); desde.setDate(desde.getDate() - (dias - 1));
+  return ev.filter(e => e.t >= desde.getTime());
+}
+
+/** Barra horizontal: etiqueta, barra proporcional y valor en texto. */
+function barra(etiqueta, valor, maximo, texto, estado, detalle) {
+  const fila = el('div', 'barra-fila');
+  fila.title = detalle || '';
+  const lab = el('div', 'barra-etiqueta', etiqueta);
+  const pista = el('div', 'barra-pista');
+  const relleno = el('div', 'barra-relleno' + (estado ? ' ' + estado : ''));
+  relleno.style.width = Math.max(2, (valor / (maximo || 1)) * 100) + '%';
+  pista.appendChild(relleno);
+  fila.append(lab, pista, el('div', 'barra-valor', texto));
+  return fila;
+}
+const estadoDe = p => (p >= 85 ? ['bien', '✅'] : p >= 65 ? ['regular', '⚠️'] : ['cuesta', '❗']);
+
+function pintar() {
+  document.querySelectorAll('#periodo button').forEach(b => b.classList.toggle('activo', Number(b.dataset.dias) === dias));
+  const todos = Metricas.leer();
+  const ev = filtrar(todos);
+  const ej = ev.filter(e => e.tipo === 'ejercicio');
+  const pa = ev.filter(e => e.tipo === 'partida');
+  document.getElementById('vacio').classList.toggle('oculto', ej.length > 0);
+  document.getElementById('contenido').classList.toggle('oculto', ej.length === 0);
+  pintarMeta(todos);
+  pintarSync(todos);
+  if (!ej.length) return;
+
+  // Resumen
+  const msTotal = ej.reduce((s, e) => s + e.ms, 0);
+  const aPrimera = ej.filter(e => e.acierto).length;
+  const subidas = pa.filter(p => p.subio).length;
+  const res = document.getElementById('resumen');
+  res.innerHTML = '';
+  [['⏱️', min(msTotal) + ' min', 'jugando'], ['✏️', ej.length, 'ejercicios'],
+   ['🎯', pct(aPrimera, ej.length) + '%', 'a la primera'], ['🚀', subidas, subidas === 1 ? 'nivel subido' : 'niveles subidos']]
+    .forEach(([ic, v, t]) => { const c = el('div', 'dato'); c.append(el('div', 'dato-icono', ic), el('div', 'dato-valor', String(v)), el('div', 'dato-texto', t)); res.appendChild(c); });
+
+  // Temas
+  const porTema = {};
+  ej.forEach(e => { porTema[e.tema] = (porTema[e.tema] || 0) + e.ms; });
+  const temas = Object.entries(porTema).sort((a, b) => b[1] - a[1]);
+  const maxT = temas[0][1];
+  const cT = document.getElementById('temas'); cT.innerHTML = '';
+  temas.forEach(([t, ms]) => cT.appendChild(barra(t, ms, maxT, min(ms) + ' min · ' + pct(ms, msTotal) + '%', null, t + ': ' + min(ms) + ' minutos')));
+
+  // Habilidades
+  const hab = {};
+  ej.forEach(e => (e.habilidades || []).forEach(h => {
+    const x = hab[h] || (hab[h] = { n: 0, ok: 0, ms: 0, ayuda: 0 });
+    x.n++; if (e.acierto) x.ok++; x.ms += e.ms; if (e.ayuda) x.ayuda++;
+  }));
+  const habs = Object.entries(hab).filter(([, x]) => x.n >= 3).sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n);
+  const cH = document.getElementById('habilidades'); cH.innerHTML = '';
+  if (!habs.length) cH.appendChild(el('p', 'nota', 'Aún faltan ejercicios para comparar habilidades.'));
+  habs.forEach(([h, x]) => {
+    const p = pct(x.ok, x.n);
+    const [estado, icono] = estadoDe(p);
+    const seg = Math.round(x.ms / x.n / 1000);
+    cH.appendChild(barra(icono + ' ' + nombreHab(h), p, 100, p + '% · ' + x.n, estado,
+      nombreHab(h) + ': ' + x.ok + ' de ' + x.n + ' a la primera, ' + seg + ' s en promedio, ayuda en ' + x.ayuda));
+  });
+
+  // Ejercicios más difíciles
+  const dif = ej.filter(e => !e.acierto).sort((a, b) => b.intentos - a.intentos || b.ms - a.ms).slice(0, 8);
+  const cD = document.getElementById('dificiles'); cD.innerHTML = '';
+  if (!dif.length) cD.appendChild(el('p', 'nota', '¡Todo a la primera en este período! 🎉'));
+  else {
+    const t = el('table', 'tabla');
+    t.innerHTML = '<thead><tr><th>Ejercicio</th><th>Juego</th><th>Respondió</th><th>Intentos</th></tr></thead>';
+    const tb = el('tbody');
+    dif.forEach(e => {
+      const tr = el('tr');
+      [e.ejercicio, nombreJuego(e.juego), (e.errores || []).join(', ') + (e.resuelto ? '' : ' (lo dejó)'), e.intentos + (e.ayuda ? ' 💡' : '')]
+        .forEach(v => tr.appendChild(el('td', null, String(v))));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    cD.appendChild(t);
+  }
+
+  // Por juego
+  const porJuego = {};
+  ej.forEach(e => { const x = porJuego[e.juego] || (porJuego[e.juego] = { n: 0, ok: 0, ms: 0, partidas: 0, subio: 0 }); x.n++; if (e.acierto) x.ok++; x.ms += e.ms; });
+  pa.forEach(p => { const x = porJuego[p.juego]; if (x) { if (p.completa) x.partidas++; if (p.subio) x.subio++; } });
+  const tJ = document.getElementById('juegos');
+  tJ.innerHTML = '<thead><tr><th>Juego</th><th>Nivel</th><th>Min</th><th>Partidas</th><th>A la 1ª</th></tr></thead>';
+  const tbJ = el('tbody');
+  Object.entries(porJuego).sort((a, b) => b[1].ms - a[1].ms).forEach(([id, x]) => {
+    const tr = el('tr');
+    const nv = PERFIL.juegos[id] ? Rafa.nivel.get(id) + (x.subio ? ' 🚀' : '') : '—';
+    [nombreJuego(id), nv, min(x.ms), x.partidas, pct(x.ok, x.n) + '%'].forEach(v => tr.appendChild(el('td', null, String(v))));
+    tbJ.appendChild(tr);
+  });
+  tJ.appendChild(tbJ);
+}
+
+function pintarMeta(todos) {
+  const meta = Metricas.meta();
+  const hoy = Metricas.minutosLetrasHoy();
+  document.getElementById('meta-texto').textContent =
+    'Hoy: ' + Math.round(hoy) + ' de ' + meta + ' minutos en letras, sílabas y escritura. Figuritas ganadas: ' + Metricas.figuritas() + '.';
+  const cont = document.getElementById('meta-dias'); cont.innerHTML = '';
+  const nombres = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i);
+    const clave = Metricas.hoy(d.getTime());
+    const m = todos.filter(e => e.tipo === 'ejercicio' && Metricas.DE_LETRAS.has(e.juego) && Metricas.hoy(e.t) === clave).reduce((s, e) => s + e.ms, 0) / 60000;
+    const col = el('div', 'dia');
+    col.title = nombres[d.getDay()] + ': ' + Math.round(m) + ' min';
+    const pista = el('div', 'dia-pista');
+    const r = el('div', 'dia-relleno' + (m >= meta ? ' cumplida' : ''));
+    r.style.height = Math.min(100, (m / meta) * 100) + '%';
+    pista.appendChild(r);
+    col.append(el('div', 'dia-valor', m >= meta ? '✅' : String(Math.round(m))), pista, el('div', 'dia-nombre', nombres[d.getDay()]));
+    cont.appendChild(col);
+  }
+}
+
+function pintarSync(todos) {
+  const c = Metricas.config();
+  const ult = Rafa.store.get('hoja-ultimo', null);
+  const pend = todos.filter(e => !e.enviado).length;
+  let t;
+  if (!c.url) t = 'No está configurada. Se configura en "Para papá y mamá" desde el teléfono de Rafa.';
+  else if (!c.activo) t = 'Configurada, pero este aparato no envía datos (no está marcado como el de Rafa).';
+  else t = (ult ? (ult.ok ? 'Último envío correcto: ' : 'Último intento falló (' + ult.error + '): ') + new Date(ult.t).toLocaleString('es-BO') + '. ' : '') + 'Pendientes de enviar: ' + pend + '.';
+  document.getElementById('sync').textContent = t;
+  document.getElementById('enviar-ya').classList.toggle('oculto', !(c.url && c.activo));
+}
+
+function descargar(nombre, tipo, texto) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([texto], { type: tipo }));
+  a.download = nombre;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+document.getElementById('json').onclick = () => descargar('rafa-aprende-metricas.json', 'application/json', JSON.stringify(Metricas.leer(), null, 1));
+document.getElementById('csv').onclick = () => {
+  const cols = ['fecha', 'tipo', 'juego', 'tema', 'nivel', 'ejercicio', 'habilidades', 'acierto', 'resuelto', 'intentos', 'segundos', 'ayuda', 'errores', 'rondas', 'completa', 'subio'];
+  const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const filas = Metricas.leer().map(e => [new Date(e.t).toISOString(), e.tipo, e.juego, e.tema, e.nivel, e.ejercicio, (e.habilidades || []).join(' '),
+    e.acierto, e.resuelto, e.intentos, Math.round(e.ms / 100) / 10, e.ayuda, (e.errores || []).join(' | '), e.rondas, e.completa, e.subio].map(esc).join(','));
+  descargar('rafa-aprende-metricas.csv', 'text/csv', '﻿' + [cols.join(','), ...filas].join('\n'));
+};
+document.getElementById('enviar-ya').onclick = async () => {
+  const r = await Metricas.enviar();
+  pintar();
+  document.getElementById('sync').textContent = (r.ok ? 'Enviados: ' + r.enviados + '. ' : 'No se pudo enviar: ' + r.motivo + '. ') + document.getElementById('sync').textContent;
+};
+document.getElementById('periodo').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  dias = Number(b.dataset.dias); Rafa.store.set('progreso-dias', dias); pintar();
+});
+pintar();
+</script>
+</body>
+</html>

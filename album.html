@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff8e7">
+<title>Mi álbum · Rafa aprende</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📒</text></svg>">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<div class="inicio">
+  <div class="barra">
+    <a class="redondo" href="index.html" aria-label="Inicio">🏠</a>
+    <h1 class="titulo-progreso">📒 Mi álbum</h1>
+    <button class="redondo" id="repetir" type="button" aria-label="Escuchar">🔊</button>
+  </div>
+  <p class="sub" id="cuenta" style="text-align:center"></p>
+  <div class="album" id="album"></div>
+  <p class="sub" style="text-align:center">Gana figuritas jugando con letras, sílabas y palabras ✏️</p>
+  <div class="tarjetas">
+    <a class="tarjeta c-verde" href="juegos/silabas-arma.html"><span class="icono">🧩</span>Arma con sílabas</a>
+    <a class="tarjeta c-azul" href="juegos/silabas-escucha.html"><span class="icono">👂</span>Escucha la sílaba</a>
+    <a class="tarjeta c-morado" href="juegos/arma-palabra.html"><span class="icono">🔤</span>Arma la palabra</a>
+    <a class="tarjeta c-rojo" href="juegos/escribe-palabras.html"><span class="icono">📝</span>Escribe palabras</a>
+  </div>
+</div>
+<script src="js/rafa.js"></script>
+<script src="js/perfil.js"></script>
+<script src="js/metricas.js"></script>
+<script>
+  const n = Metricas.figuritas(), total = Metricas.FIGURITAS.length;
+  const album = document.getElementById('album');
+  Metricas.FIGURITAS.forEach((f, i) => {
+    const c = Rafa.el('button', 'casilla' + (i < n ? ' tiene' : ''), i < n ? f : '?');
+    c.type = 'button';
+    c.setAttribute('aria-label', i < n ? 'figurita ' + (i + 1) : 'figurita por ganar');
+    if (i < n) c.addEventListener('click', () => { Rafa.sonido('toque'); c.classList.remove('salta'); void c.offsetWidth; c.classList.add('salta'); });
+    album.appendChild(c);
+  });
+  const texto = n === 0 ? '¡Tu álbum te espera! Juega con letras para ganar figuritas.'
+    : n >= total ? '¡Completaste el álbum! ¡Eres un campeón de las letras!'
+    : 'Tienes ' + n + ' de ' + total + ' figuritas.';
+  document.getElementById('cuenta').textContent = texto;
+  document.getElementById('repetir').addEventListener('click', () => { Rafa.activarAudio(); Rafa.decir(texto); });
+</script>
+</body>
+</html>

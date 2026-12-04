@@ -17,6 +17,8 @@ Rafa.juego({
     let ranuras;
     return {
       clave: palabra,
+      ejercicio: palabra,
+      habilidades: ['deletrear', 'palabra-' + letras.length + '-letras'],
       respuesta: palabra,
       instruccion: 'Arma la palabra ' + palabra + '.',
       frase: '¡' + palabra + '!',
@@ -52,7 +54,7 @@ Rafa.juego({
               else Rafa.decir(Datos.nombreLetra(l));
             } else {
               b.classList.remove('sacude'); void b.offsetWidth; b.classList.add('sacude');
-              error('Esa no. ¿Cuál sigue?');
+              error('Esa no. ¿Cuál sigue?', l);
             }
           });
           fichas.appendChild(b);

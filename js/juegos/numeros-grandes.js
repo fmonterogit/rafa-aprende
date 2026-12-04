@@ -34,6 +34,7 @@ Rafa.juego({
     const instruccion = 'Toca el número ' + n + '.';
     return {
       clave: n,
+      habilidades: ['reconocer-numero', n >= 700 ? 'mayor-700' : n >= 100 ? '3-cifras' : '2-cifras'].concat(String(n).includes('0') ? ['con-cero'] : []),
       respuesta: n,
       opciones: Rafa.varios(ops, k),
       instruccion,

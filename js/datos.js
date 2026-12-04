@@ -110,10 +110,13 @@ const Datos = (() => {
   /**
    * Bloques base 10. Si `contar` es true, tocar un bloque dice cuánto va en su grupo
    * (cien, doscientos… / diez, veinte… / uno, dos…).
+   * `comp` permite dar la composición a mano (por ejemplo 14 unidades sueltas) y
+   * `desordenar` mezcla todos los bloques en un solo montón.
    */
-  function bloques(n, contar = true) {
-    const { c, d, u } = partes(n);
-    const cont = Rafa.el('div', 'bloques');
+  function bloques(n, contar = true, { comp = null, desordenar = false } = {}) {
+    const { c, d, u } = comp || partes(n);
+    const cont = Rafa.el('div', 'bloques' + (desordenar ? ' desordenados' : ''));
+    const todos = [];
     [['centena', c, 100], ['decena', d, 10], ['unidad', u, 1]].forEach(([tipo, k, valor]) => {
       if (!k) return;
       const g = Rafa.el('div', 'bl-grupo bl-' + tipo + 's');
@@ -129,10 +132,11 @@ const Datos = (() => {
           Rafa.sonido('toque');
           Rafa.decir(String(cuenta * valor));
         });
-        g.appendChild(b);
+        if (desordenar) todos.push(b); else g.appendChild(b);
       }
-      cont.appendChild(g);
+      if (!desordenar) cont.appendChild(g);
     });
+    if (desordenar) Rafa.varios(todos, todos.length).forEach(b => cont.appendChild(b));
     return cont;
   }
 
@@ -154,11 +158,36 @@ const Datos = (() => {
   /** Nombre en voz alta de una letra, también con tilde (Á → a). */
   const nombreLetra = l => NOMBRE_LETRA[l.toUpperCase().normalize('NFD').charAt(0)] || l;
 
+  // ---------- Sílabas ----------
+  const PALABRAS_SILABAS = [
+    ['ca-sa', '🏠'], ['lu-na', '🌙'], ['ga-to', '🐱'], ['pa-to', '🦆'], ['mo-no', '🐒'], ['ra-na', '🐸'], ['pe-ra', '🍐'],
+    ['nu-be', '☁️'], ['fo-ca', '🦭'], ['ma-no', '✋'], ['da-do', '🎲'], ['bo-ta', '👢'], ['lo-ro', '🦜'], ['va-ca', '🐄'],
+    ['lo-bo', '🐺'], ['Ra-fa', '🦖'], ['ma-má', '👩'], ['pa-pá', '👨'], ['co-co', '🥥'], ['ca-ma', '🛏️'], ['so-pa', '🍲'],
+    ['ve-la', '🕯️'], ['pi-ña', '🍍'], ['ro-sa', '🌹'], ['sa-po', '🐸'], ['ta-za', '☕'], ['mo-to', '🏍️'], ['to-ro', '🐂'],
+    ['pe-lo-ta', '⚽'], ['co-ne-jo', '🐰'], ['za-pa-to', '👟'], ['he-la-do', '🍦'], ['to-ma-te', '🍅'], ['pa-lo-ma', '🕊️'],
+    ['ga-lle-ta', '🍪'], ['ji-ra-fa', '🦒'], ['ca-ba-llo', '🐴'], ['gu-sa-no', '🐛'], ['pá-ja-ro', '🐦'], ['ma-le-ta', '🧳'],
+    ['ma-ri-po-sa', '🦋'], ['ca-mi-se-ta', '👕'], ['te-lé-fo-no', '☎️'], ['ca-ra-me-lo', '🍬'], ['to-bo-gán', '🛝'],
+  ];
+  const silabasDe = p => p.split('-');
+  const juntar = p => p.replace(/-/g, '');
+  // Sílabas directas (consonante + vocal) para escuchar y como distractores.
+  const CONSONANTES_SILABAS = { basicas: ['m', 'p', 's', 'l'], medias: ['m', 'p', 's', 'l', 't', 'n'], todas: ['m', 'p', 's', 'l', 't', 'n', 'd', 'b', 'r', 'f', 'v', 'g', 'c'] };
+  const VOC = ['a', 'e', 'i', 'o', 'u'];
+  function silabaValida(s) { return !/^(ce|ci|ge|gi)$/.test(s); } // evitamos sonidos que cambian
+  function todasLasSilabas(consonantes) {
+    const r = [];
+    consonantes.forEach(c => VOC.forEach(v => { const s = c + v; if (silabaValida(s)) r.push(s); }));
+    return r;
+  }
+  /** Una palabra con dibujo que empiece con esa sílaba, si hay. */
+  const palabraQueEmpieza = sil => PALABRAS_SILABAS.find(([p]) => p.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').startsWith(sil + '-'));
+
   return {
     COLORES, coloresActivos, opcionColor,
     FORMAS, PINTURAS, formasActivas, svgForma, opcionForma,
     VOCALES, ABECEDARIO, NOMBRE_LETRA, PALABRAS, inicial, letrasActivas, palabrasActivas, opcionLetra,
     partes, textoPosicional, numeroColores, bloques,
     PALABRAS_ESCRITURA, palabrasDeLargo, enCaja, nombreLetra,
+    PALABRAS_SILABAS, silabasDe, juntar, CONSONANTES_SILABAS, VOC, todasLasSilabas, palabraQueEmpieza,
   };
 })();

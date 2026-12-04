@@ -8,6 +8,7 @@ Trazo.juego({
     const n = Rafa.azar(min, max);
     return {
       texto: String(n),
+      habilidades: ['escribir-numero', String(n).length + '-cifras'],
       decir: 'Repasa el número ' + n + '.',
       frase: 'Escribiste el ' + n + '.',
     };

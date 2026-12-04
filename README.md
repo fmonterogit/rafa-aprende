@@ -19,6 +19,16 @@ Juegos a la medida de su nivel. Cada juego empieza en el nivel indicado en `js/p
 
 La escritura se revisa sola: compara el trazo con la letra guía (cuánto se repasó y cuánto se salió).
 
+Juegos personalizados agregados después: **Escucha la sílaba**, **Arma con sílabas** y **Arma el número**. Suma de tres separa las sumas que pasan la decena y enseña a completar 10. Bloques suma los niveles "desordenados" y "más de 9 unidades".
+
+## Métricas de aprendizaje
+
+Cada ejercicio queda registrado en el navegador: juego, nivel, el ejercicio exacto, habilidades, si acertó a la primera, intentos, tiempo, uso de ayuda y respuestas equivocadas. **No se guardan** nombres, ubicación ni datos del aparato (`js/metricas.js`).
+
+- `progreso.html`: panel para papá y mamá con minutos por tema, aciertos por habilidad, lo que más costó, nivel por juego, meta de letras y exportación a CSV/JSON.
+- Hoja de Google opcional: `docs/hoja-google.md` explica cómo instalar `docs/hoja-google.gs`. Solo envía datos el aparato marcado como "de Rafa", y con clave.
+- Meta diaria de letras y **álbum de figuritas** (`album.html`): cada partida completa de un juego de letras, sílabas o escritura gana una figurita.
+
 ## Más juegos
 
 | Tema | Juego | Qué practica |
@@ -45,6 +55,10 @@ js/rafa.js          voz, sonidos, confeti y motor de juego
 js/datos.js         colores, formas, letras, palabras y bloques
 js/perfil.js        nivel inicial de cada juego personalizado
 js/trazo.js         lienzo para repasar con el dedo
+js/metricas.js      registro de ejercicios, envío a la hoja, metas y figuritas
+progreso.html       panel de métricas para papá y mamá
+album.html          álbum de figuritas
+docs/               script e instrucciones de la hoja de Google
 js/juegos/*.js      la lógica de cada juego
 juegos/*.html       página de cada juego
 ```

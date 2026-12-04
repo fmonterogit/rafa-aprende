@@ -21,11 +21,30 @@
     <h2>⭐ Para Rafa</h2>
     <p>Juegos a su medida. El nivel sube solo cuando le va bien.</p>
 
+    <a class="meta-hoy" href="album.html" id="meta-hoy">
+      <div class="meta-fila"><span>🎯 Meta de hoy: letras</span><span id="meta-num"></span></div>
+      <div class="meta-pista"><div class="meta-relleno" id="meta-relleno"><span class="meta-dino">🦖</span></div></div>
+      <div class="meta-fila"><span>📒 Mi álbum</span><span id="album-num"></span></div>
+    </a>
+
+    <section class="tema sub">
+      <h3>🔤 Letras, sílabas y escritura</h3>
+      <div class="tarjetas">
+        <a class="tarjeta c-verde" data-juego="silabas-arma" href="juegos/silabas-arma.html"><span class="icono">🧩</span>Arma con sílabas</a>
+        <a class="tarjeta c-azul" data-juego="silabas-escucha" href="juegos/silabas-escucha.html"><span class="icono">👂</span>Escucha la sílaba</a>
+        <a class="tarjeta c-naranja" data-juego="arma-palabra" href="juegos/arma-palabra.html"><span class="icono">🔤</span>Arma la palabra</a>
+        <a class="tarjeta c-rojo" data-juego="escribe-palabras" href="juegos/escribe-palabras.html"><span class="icono">📝</span>Escribe palabras</a>
+        <a class="tarjeta c-morado" data-juego="escribe-letras" href="juegos/escribe-letras.html"><span class="icono">✏️</span>Escribe letras</a>
+        <a class="tarjeta c-azul" data-juego="escribe-numeros" href="juegos/escribe-numeros.html"><span class="icono">🔢</span>Escribe números</a>
+      </div>
+    </section>
+
     <section class="tema sub">
       <h3>🔢 Números grandes</h3>
       <div class="tarjetas">
         <a class="tarjeta c-azul" data-juego="numeros-grandes" href="juegos/numeros-grandes.html"><span class="icono">👂</span>¿Cuál es?</a>
         <a class="tarjeta c-rojo" data-juego="bloques" href="juegos/bloques.html"><span class="icono">🧱</span>Bloques</a>
+        <a class="tarjeta c-verde" data-juego="arma-numero" href="juegos/arma-numero.html"><span class="icono">🏗️</span>Arma el número</a>
       </div>
     </section>
 
@@ -34,16 +53,6 @@
       <div class="tarjetas">
         <a class="tarjeta c-verde" data-juego="suma-tres" href="juegos/suma-tres.html"><span class="icono">➕</span>Suma de tres</a>
         <a class="tarjeta c-naranja" data-juego="restas" href="juegos/restas.html"><span class="icono">➖</span>Restas</a>
-      </div>
-    </section>
-
-    <section class="tema sub">
-      <h3>✏️ A escribir</h3>
-      <div class="tarjetas">
-        <a class="tarjeta c-morado" data-juego="escribe-letras" href="juegos/escribe-letras.html"><span class="icono">✏️</span>Letras</a>
-        <a class="tarjeta c-azul" data-juego="escribe-numeros" href="juegos/escribe-numeros.html"><span class="icono">🔢</span>Números</a>
-        <a class="tarjeta c-rojo" data-juego="escribe-palabras" href="juegos/escribe-palabras.html"><span class="icono">📝</span>Palabras</a>
-        <a class="tarjeta c-verde" data-juego="arma-palabra" href="juegos/arma-palabra.html"><span class="icono">🧩</span>Arma la palabra</a>
       </div>
     </section>
   </section>
@@ -86,6 +95,18 @@
 
   <section class="padres" aria-label="Ajustes para papá y mamá">
     <h2>👨‍👩‍👦 Para papá y mamá</h2>
+    <a class="boton-grande secundario boton-progreso" href="progreso.html">📊 Ver progreso de Rafa</a>
+
+    <div class="ajuste">
+      <span>Meta diaria de letras</span>
+      <div class="selector" data-ajuste="meta-letras">
+        <button type="button" data-valor="5">5 min</button>
+        <button type="button" data-valor="10">10</button>
+        <button type="button" data-valor="15">15</button>
+        <button type="button" data-valor="20">20</button>
+      </div>
+    </div>
+
     <h3 style="margin:20px 0 4px">📈 Nivel de Rafa</h3>
     <div class="niveles" id="niveles"></div>
     <button class="enlace-reinicio" id="reiniciar" type="button">Volver a los niveles iniciales</button>
@@ -131,12 +152,24 @@
         <button type="button" data-valor="false">No</button>
       </div>
     </div>
+    <h3 style="margin:20px 0 4px">☁️ Guardar en hoja de Google</h3>
+    <p class="nota">Las métricas se guardan siempre en este teléfono. Para tener el historial a salvo en tu hoja de Google,
+      sigue los pasos de <a href="https://github.com/fmonterogit/rafa-aprende/blob/main/docs/hoja-google.md">esta guía</a> y pega aquí la dirección.
+      Se envía solo lo de los ejercicios: nada de nombres, ubicación ni datos del aparato.</p>
+    <label class="campo">Dirección de la hoja (termina en /exec)
+      <input type="url" id="hoja-url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+    <label class="campo">Clave secreta
+      <input type="text" id="hoja-clave" placeholder="la misma que pusiste en el script" autocomplete="off"></label>
+    <label class="campo-check"><input type="checkbox" id="hoja-activo"> Este es el aparato de Rafa (enviar sus datos)</label>
+    <button class="boton-chico" type="button" id="hoja-probar">Guardar y probar</button>
+    <p class="nota" id="hoja-estado"></p>
   </section>
 </div>
 <script src="js/rafa.js"></script>
 <script src="js/perfil.js"></script>
+<script src="js/metricas.js"></script>
 <script>
-  const PREDET = { max: 5, voz: true, colores: 'basicos', letras: 'vocales', formas: 'basicas', mayusculas: true };
+  const PREDET = { max: 5, voz: true, colores: 'basicos', letras: 'vocales', formas: 'basicas', mayusculas: true, 'meta-letras': 10 };
   document.querySelectorAll('.selector').forEach(sel => {
     const clave = sel.dataset.ajuste;
     const pintar = () => {
@@ -192,7 +225,33 @@
     pintarNiveles();
   });
   pintarNiveles();
-  window.addEventListener('pageshow', pintarNiveles);
+
+  // ---------- Meta diaria y álbum ----------
+  function pintarMeta() {
+    const meta = Metricas.meta(), m = Metricas.minutosLetrasHoy();
+    document.getElementById('meta-num').textContent = (m >= meta ? '✅ ' : '') + Math.floor(m) + ' de ' + meta + ' min';
+    document.getElementById('meta-relleno').style.width = Math.max(8, Math.min(100, (m / meta) * 100)) + '%';
+    document.getElementById('album-num').textContent = Metricas.figuritas() + ' de ' + Metricas.FIGURITAS.length + ' figuritas';
+  }
+  pintarMeta();
+  document.querySelector('[data-ajuste="meta-letras"]').addEventListener('click', () => setTimeout(pintarMeta));
+  window.addEventListener('pageshow', () => { pintarNiveles(); pintarMeta(); });
+
+  // ---------- Hoja de Google ----------
+  const $u = document.getElementById('hoja-url'), $k = document.getElementById('hoja-clave'),
+    $a = document.getElementById('hoja-activo'), $e = document.getElementById('hoja-estado');
+  const cfg = Metricas.config();
+  $u.value = cfg.url; $k.value = cfg.clave; $a.checked = cfg.activo;
+  document.getElementById('hoja-probar').addEventListener('click', async () => {
+    Rafa.store.set('hoja-url', $u.value.trim());
+    Rafa.store.set('hoja-clave', $k.value.trim());
+    Rafa.store.set('hoja-activo', $a.checked);
+    if (!$u.value.trim()) { $e.textContent = 'Falta la dirección.'; return; }
+    if (!$a.checked) { $e.textContent = 'Guardado. Este aparato no enviará datos hasta que marques la casilla.'; return; }
+    $e.textContent = 'Probando…';
+    const r = await Metricas.enviar();
+    $e.textContent = r.ok ? '✅ Funciona. Enviados ' + r.enviados + ' registros pendientes.' : '❌ No funcionó: ' + r.motivo + '. Revisa la dirección y la clave.';
+  });
 </script>
 </body>
 </html>

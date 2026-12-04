@@ -12,6 +12,7 @@ Trazo.juego({
     const nombre = Datos.NOMBRE_LETRA[L];
     return {
       texto,
+      habilidades: ['escribir-letra', minus ? 'minuscula' : 'mayuscula', Datos.VOCALES.includes(L) ? 'vocal' : 'consonante'],
       decir: 'Repasa la letra ' + nombre + (minus ? ' minúscula.' : ' mayúscula.'),
       frase: 'Escribiste la ' + nombre + '.',
     };

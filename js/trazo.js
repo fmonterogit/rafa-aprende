@@ -130,6 +130,8 @@ const Trazo = (() => {
         let lienzo;
         return {
           clave: c.clave || c.texto,
+          ejercicio: c.texto,
+          habilidades: c.habilidades,
           respuesta: c.texto,
           instruccion: c.decir,
           frase: c.frase || '',
@@ -152,7 +154,8 @@ const Trazo = (() => {
               if (r.vacio) { Rafa.decir('Repasa con tu dedo encima de las letras.'); return; }
               if (r.ok) { lienzo.lienzo.classList.add('bien'); acierto(); }
               else {
-                error(r.cobertura < MIN_COBERTURA ? '¡Casi! Te faltó repasar una parte.' : '¡Casi! Trata de ir justo encima de la guía.');
+                error(r.cobertura < MIN_COBERTURA ? '¡Casi! Te faltó repasar una parte.' : '¡Casi! Trata de ir justo encima de la guía.',
+                  'repasó ' + Math.round(r.cobertura * 100) + '%, encima ' + Math.round(r.precision * 100) + '%');
                 lienzo.limpiar();
               }
             });

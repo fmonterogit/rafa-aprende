@@ -264,3 +264,75 @@ button { cursor: pointer; border: none; }
 .nivel-fila .controles button { width: 40px; height: 40px; border-radius: 50%; background: #f1edf9; font-size: 22px; font-weight: 700; }
 .nivel-fila .controles span { min-width: 22px; text-align: center; font-weight: 700; font-size: 20px; }
 .enlace-reinicio { margin-top: 12px; background: none; color: var(--rojo); font-size: 15px; text-decoration: underline; }
+
+/* =========================================================
+   Métricas, metas, álbum, sílabas y bloques nuevos
+   ========================================================= */
+.nota { font-size: 15px; opacity: .8; margin: 4px 0 8px; }
+.boton-chico { font-size: 16px; font-weight: 700; padding: 10px 16px; border-radius: 999px; background: var(--morado); color: #fff; margin: 4px 6px 4px 0; }
+.boton-progreso { display: block; text-align: center; font-size: 22px; margin: 4px 0 12px; }
+.campo { display: block; font-size: 15px; margin: 10px 0; }
+.campo input { display: block; width: 100%; margin-top: 4px; padding: 10px 12px; font: inherit; font-size: 15px; border: 2px solid #e5dbff; border-radius: 12px; background: #fff; user-select: text; -webkit-user-select: text; }
+.campo-check { display: flex; gap: 8px; align-items: center; font-size: 16px; margin: 10px 0; }
+.campo-check input { width: 22px; height: 22px; }
+
+/* Meta diaria en la portada */
+.meta-hoy { display: block; background: #fff; border-radius: 24px; padding: 12px 16px; margin: 8px 0 4px; box-shadow: var(--sombra); text-decoration: none; }
+.meta-fila { display: flex; justify-content: space-between; font-weight: 700; font-size: 17px; }
+.meta-pista { height: 22px; background: #f1edf9; border-radius: 999px; margin: 8px 0; position: relative; }
+.meta-relleno { height: 100%; background: linear-gradient(90deg, #b197fc, var(--morado)); border-radius: 999px; position: relative; transition: width .6s; }
+.meta-dino { position: absolute; right: -10px; top: -12px; font-size: 30px; }
+
+/* Figurita ganada y álbum */
+.figurita-ganada { display: inline-flex; align-items: center; gap: 10px; margin-top: 10px; background: #fff; padding: 8px 16px; border-radius: 999px; box-shadow: var(--sombra); font-size: 20px; text-decoration: none; }
+.figurita-emoji { font-size: 44px; animation: salto 1s infinite; }
+.album { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 10px; margin: 12px 0 20px; }
+.casilla { aspect-ratio: 1; border-radius: 18px; background: #ece5ff; color: #b8acd9; font-size: 34px; font-weight: 700; display: grid; place-items: center; border: 3px dashed #d0c3fa; }
+.casilla.tiene { background: #fff; border: 3px solid var(--amarillo); font-size: 46px; box-shadow: var(--sombra); }
+.casilla.salta { animation: salto .5s; }
+
+/* Sílabas */
+.respuesta.silaba { font-size: clamp(36px, 10vw, 52px); }
+.ranura.ancha { width: clamp(70px, 20vw, 96px); }
+.ficha.ancha { width: auto; min-width: clamp(72px, 20vw, 96px); padding: 0 12px; }
+
+/* Sumas: completar la decena */
+.paso { font-size: clamp(22px, 6vw, 30px); }
+.paso .completa { color: var(--naranja); }
+
+/* Bloques desordenados y Arma el número */
+.bloques.desordenados { gap: 8px; align-items: flex-end; max-width: 360px; }
+.zona-armar { min-height: 90px; display: grid; place-items: center; }
+.panel-armar { display: flex; gap: 10px; justify-content: center; }
+.col-armar { display: flex; flex-direction: column; gap: 6px; }
+.col-armar .tecla { width: clamp(84px, 26vw, 104px); font-size: 26px; }
+.tecla.mas-c { background: #e03131; } .tecla.mas-d { background: #1c7ed6; } .tecla.mas-u { background: #2f9e44; }
+#respuestas.con-interaccion { flex-direction: column; align-items: center; }
+#respuestas.con-interaccion > .boton-grande + .boton-grande { margin-top: 0; }
+
+/* Página de progreso */
+.titulo-progreso { font-size: 24px; margin: 0; text-align: center; }
+.periodo { justify-content: center; margin: 14px 0; flex-wrap: wrap; }
+.tarjeta-datos { background: #fff; border-radius: 24px; padding: 14px 16px; margin: 14px 0; box-shadow: var(--sombra); }
+.tarjeta-datos h2 { font-size: 20px; margin: 0 0 4px; }
+.resumen { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.dato { background: #fff; border-radius: 20px; padding: 12px; text-align: center; box-shadow: var(--sombra); }
+.dato-icono { font-size: 26px; } .dato-valor { font-size: 30px; font-weight: 700; } .dato-texto { font-size: 14px; opacity: .75; }
+.barras { display: grid; gap: 10px; margin-top: 8px; }
+.barra-fila { display: grid; grid-template-columns: 1fr; gap: 3px; }
+.barra-etiqueta { font-size: 15px; font-weight: 700; }
+.barra-pista { height: 14px; background: #f1edf9; border-radius: 4px; overflow: hidden; }
+.barra-relleno { height: 100%; background: #7048e8; border-radius: 0 4px 4px 0; }
+.barra-relleno.bien { background: #2f9e44; } .barra-relleno.regular { background: #f08c00; } .barra-relleno.cuesta { background: #e03131; }
+.barra-valor { font-size: 13px; opacity: .8; }
+.barras-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; margin-top: 8px; }
+.dia { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.dia-pista { width: 100%; max-width: 34px; height: 90px; background: #f1edf9; border-radius: 4px; display: flex; align-items: flex-end; overflow: hidden; }
+.dia-relleno { width: 100%; background: #9775fa; border-radius: 4px 4px 0 0; }
+.dia-relleno.cumplida { background: #2f9e44; }
+.dia-valor, .dia-nombre { font-size: 13px; }
+.tabla-envoltura { overflow-x: auto; }
+.tabla { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 6px; }
+.tabla th { text-align: left; font-size: 13px; opacity: .7; border-bottom: 2px solid #f1edf9; padding: 6px 4px; }
+.tabla td { padding: 6px 4px; border-bottom: 1px solid #f6f3fc; vertical-align: top; }
+.progreso { user-select: text; -webkit-user-select: text; }

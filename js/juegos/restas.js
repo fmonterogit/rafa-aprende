@@ -57,6 +57,8 @@ Rafa.juego({
 
     return {
       clave: a + '-' + b,
+      ejercicio: a + ' − ' + b,
+      habilidades: ['resta', a % 10 < b % 10 ? 'prestando' : 'sin-prestar', b >= 10 ? 'resta-2-cifras' : 'resta-1-cifra'],
       respuesta: queda,
       teclado: true,
       largo: 2,

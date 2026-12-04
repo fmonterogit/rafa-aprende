@@ -192,6 +192,10 @@ const Rafa = (() => {
     const $ = s => document.querySelector(s);
     const estrellas = $('#estrellas'), escena = $('#escena'), resp = $('#respuestas');
     let ronda = 0, actual = null, bloqueado = false, ultima = null, errores = 0, erroresPregunta = 0;
+    // Métricas: tiempo del ejercicio, respuestas equivocadas, tiempo activo de la partida
+    const M = typeof Metricas !== 'undefined' ? Metricas : null;
+    const idJuego = cfg.id || location.pathname.split('/').pop().replace('.html', '');
+    let t0 = 0, equivocadas = [], msPartida = 0, partidaAbierta = false;
     const info = cfg.id ? infoJuego(cfg.id) : null;
     let nv = info ? nivel.get(cfg.id) : 1;
 
@@ -222,6 +226,9 @@ const Rafa = (() => {
       for (let t = 0; t < 10; t++) { p = cfg.nueva(ronda, max, nv); if (p.clave !== ultima) break; }
       ultima = p.clave;
       actual = p;
+      t0 = Date.now();
+      equivocadas = [];
+      partidaAbierta = true;
       escena.innerHTML = '';
       escena.classList.remove('entra'); void escena.offsetWidth; escena.classList.add('entra');
       p.render(escena);
@@ -236,24 +243,38 @@ const Rafa = (() => {
           b.type = 'button';
           if (visual) { o.dibujar(b); if (o.etiqueta) b.setAttribute('aria-label', o.etiqueta); }
           else b.textContent = String(o);
-          b.addEventListener('click', () => responder(id === p.respuesta, b));
+          b.addEventListener('click', () => responder(id === p.respuesta, b, null, null, id));
           resp.appendChild(b);
         });
       } else if (p.teclado) {
         resp.className = 'con-teclado';
-        teclado(resp, (v, t) => responder(v === p.respuesta, null, t), p.largo || 4);
+        teclado(resp, (v, t) => responder(v === p.respuesta, null, t, null, v), p.largo || 4);
       } else if (p.interaccion) {
         resp.className = 'con-interaccion';
-        p.interaccion(resp, { acierto: () => responder(true), error: msg => responder(false, null, null, msg) });
+        p.interaccion(resp, { acierto: () => responder(true), error: (msg, valor) => responder(false, null, null, msg, valor) });
       }
       decir(p.instruccion);
     }
 
-    async function responder(ok, boton, tec, msg) {
+    function registrarEjercicio(resuelto) {
+      if (!M || !actual) return;
+      const ms = Date.now() - t0;
+      msPartida += Math.min(ms, 5 * 60 * 1000);
+      M.ejercicio({
+        juego: idJuego, nivel: info ? nv : null,
+        ejercicio: actual.ejercicio || actual.clave,
+        habilidades: actual.habilidades,
+        intentos: erroresPregunta + (resuelto ? 1 : 0),
+        resuelto, ms, ayuda: actual.ayuda, errores: equivocadas,
+      });
+    }
+
+    async function responder(ok, boton, tec, msg, valor) {
       if (bloqueado) return;
       activarAudio();
       if (ok) {
         bloqueado = true;
+        registrarEjercicio(true);
         if (boton) boton.classList.add('correcta');
         if (tec) tec.mostrar(actual.respuesta);
         sonido('bien');
@@ -267,25 +288,34 @@ const Rafa = (() => {
       } else {
         errores++;
         erroresPregunta++;
+        if (valor !== undefined) equivocadas.push(valor);
         if (boton) { boton.classList.add('incorrecta'); boton.disabled = true; }
         if (tec) { tec.sacudir(); tec.limpiar(); }
         sonido('mal');
         decir(msg || '¡Casi! Intenta otra vez.');
-        if (erroresPregunta === 2 && actual.pista) actual.pista(escena);
+        if (erroresPregunta === 2 && actual.pista) { actual.ayuda = true; actual.pista(escena); }
       }
     }
 
     function fin() {
       actual = null;
-      let cambio = '';
+      let cambio = '', bajo = false;
       if (info) {
         registrar(cfg.id, { fecha: Date.now(), nivel: nv, errores });
         // Sube de nivel si casi no se equivocó; baja (sin anunciarlo) si le costó mucho.
         if (errores <= 1 && nv < info.niveles.length) { nv++; cambio = '¡Subiste al nivel ' + nv + '!'; }
-        else if (errores >= 6 && nv > 1) nv--;
+        else if (errores >= 6 && nv > 1) { nv--; bajo = true; }
         nivel.set(cfg.id, nv);
         pintarNivel();
       }
+      // Métricas de la partida y figurita (juegos de letras)
+      let figurita = null;
+      if (M) {
+        M.partida({ juego: idJuego, nivel: info ? nv : null, rondas: total, errores, completa: true, subio: !!cambio, bajo, ms: msPartida });
+        if (M.DE_LETRAS.has(idJuego)) figurita = M.ganarFigurita();
+      }
+      partidaAbierta = false;
+      msPartida = 0;
       errores = 0;
       sonido('fiesta');
       confeti();
@@ -294,6 +324,12 @@ const Rafa = (() => {
       w.appendChild(el('div', 'trofeo', cambio ? '🚀' : '🏆'));
       w.appendChild(el('p', null, '¡Muy bien, Rafa!'));
       if (cambio) w.appendChild(el('p', 'sube', cambio));
+      if (figurita) {
+        const f = el('a', 'figurita-ganada');
+        f.href = '../album.html';
+        f.append(el('span', 'figurita-emoji', figurita), el('span', null, '¡Nueva figurita para tu álbum!'));
+        w.appendChild(f);
+      }
       escena.appendChild(w);
       resp.innerHTML = '';
       resp.className = '';
@@ -302,8 +338,16 @@ const Rafa = (() => {
       const inicio = el('a', 'boton-grande secundario', '🏠 Inicio');
       inicio.href = '../index.html';
       resp.append(otra, inicio);
-      decir('¡Lo lograste, Rafa! ¡Eres un campeón!' + (cambio ? ' ' + cambio : ''));
+      decir('¡Lo lograste, Rafa! ¡Eres un campeón!' + (cambio ? ' ' + cambio : '') + (figurita ? ' ¡Y ganaste una figurita!' : ''));
     }
+
+    // Si sale a medias, registramos lo que alcanzó a hacer.
+    window.addEventListener('pagehide', () => {
+      if (!M || !partidaAbierta) return;
+      if (actual && erroresPregunta > 0) registrarEjercicio(false);
+      if (ronda > 0 || erroresPregunta > 0) M.partida({ juego: idJuego, nivel: info ? nv : null, rondas: ronda, errores, completa: false, ms: msPartida });
+      partidaAbierta = false;
+    });
 
     // Pantalla de inicio: el audio en celulares necesita un primer toque.
     pintarEstrellas();

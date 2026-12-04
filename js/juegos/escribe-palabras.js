@@ -9,6 +9,7 @@ Trazo.juego({
     return {
       texto: Datos.enCaja(palabra),
       clave: palabra,
+      habilidades: ['escribir-palabra', 'palabra-' + [...palabra].length + '-letras'],
       emoji,
       decir: 'Escribe: ' + palabra + '.',
       frase: '¡Escribiste ' + palabra + '!',
