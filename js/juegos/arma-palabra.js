@@ -54,7 +54,7 @@ Rafa.juego({
               else Rafa.decir(Datos.nombreLetra(l));
             } else {
               b.classList.remove('sacude'); void b.offsetWidth; b.classList.add('sacude');
-              error('Esa no. ¿Cuál sigue?', l);
+              error('Esa no. ¿Cuál sigue?', l + ' en la ' + (pos + 1) + 'ª');
             }
           });
           fichas.appendChild(b);

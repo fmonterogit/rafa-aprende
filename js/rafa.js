@@ -296,6 +296,7 @@ const Rafa = (() => {
         sonido('bien');
         ronda++;
         pintarEstrellas();
+        if (M) M.enCurso({ juego: idJuego, nivel: info ? nv : null, rondas: ronda, errores, ms: msPartida });
         if (actual.alAcertar) actual.alAcertar(escena);
         const r = actual.respuesta;
         await decir(uno(ELOGIOS) + ' ' + (actual.frase || (typeof r === 'number' ? (NUM[r] || String(r)) : '')));
@@ -305,6 +306,7 @@ const Rafa = (() => {
         errores++;
         erroresPregunta++;
         if (valor !== undefined) equivocadas.push(valor);
+        if (M) M.enCurso({ juego: idJuego, nivel: info ? nv : null, rondas: ronda, errores, ms: msPartida + (Date.now() - t0) });
         if (boton) { boton.classList.add('incorrecta'); boton.disabled = true; }
         if (tec) { tec.sacudir(); tec.limpiar(); }
         sonido('mal');
@@ -316,6 +318,7 @@ const Rafa = (() => {
     function fin() {
       actual = null;
       let cambio = '', bajo = false;
+      const nivelJugado = nv;
       if (info) {
         registrar(cfg.id, { fecha: Date.now(), nivel: nv, errores });
         // Sube de nivel si casi no se equivocó; baja (sin anunciarlo) si le costó mucho.
@@ -327,7 +330,8 @@ const Rafa = (() => {
       // Métricas de la partida y figurita (juegos de letras)
       let figurita = null;
       if (M) {
-        M.partida({ juego: idJuego, nivel: info ? nv : null, rondas: total, errores, completa: true, subio: !!cambio, bajo, ms: msPartida });
+        M.partida({ juego: idJuego, nivel: info ? nivelJugado : null, rondas: total, errores, completa: true, subio: !!cambio, bajo, ms: msPartida });
+        M.terminarEnCurso();
         if (M.DE_LETRAS.has(idJuego)) figurita = M.ganarFigurita();
       }
       partidaAbierta = false;
@@ -362,6 +366,7 @@ const Rafa = (() => {
       if (!M || !partidaAbierta) return;
       if (actual && erroresPregunta > 0) registrarEjercicio(false);
       if (ronda > 0 || erroresPregunta > 0) M.partida({ juego: idJuego, nivel: info ? nv : null, rondas: ronda, errores, completa: false, ms: msPartida });
+      M.terminarEnCurso();
       partidaAbierta = false;
     });
 

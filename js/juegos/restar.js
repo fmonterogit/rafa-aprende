@@ -10,6 +10,7 @@ Rafa.juego({
     let incognita;
     return {
       clave: a + '-' + b,
+      ejercicio: a + ' − ' + b,
       respuesta: queda,
       opciones: Rafa.opciones(queda, 0, max),
       instruccion: 'Había ' + Rafa.NUM[a] + '. Se fueron ' + Rafa.NUM[b] + '. ¿Cuántos quedan?',

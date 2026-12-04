@@ -51,7 +51,7 @@
 
     <section class="tarjeta-datos">
       <h2>🧠 Habilidades</h2>
-      <p class="nota">Aciertos a la primera. Primero lo que más le cuesta (con 3 o más ejercicios).</p>
+      <p class="nota">Aciertos a la primera. Primero lo que más le cuesta (con 3 o más ejercicios). Si usó la ayuda 💡, también se muestra cuánto lo logró solo.</p>
       <div class="barras" id="habilidades"></div>
     </section>
 
@@ -152,11 +152,12 @@ function pintar() {
   // Resumen
   const msTotal = ej.reduce((s, e) => s + e.ms, 0);
   const aPrimera = ej.filter(e => e.acierto).length;
+  const sinAyuda = ej.filter(e => e.acierto && !e.ayuda).length;
   const subidas = pa.filter(p => p.subio).length;
   const res = document.getElementById('resumen');
   res.innerHTML = '';
   [['⏱️', min(msTotal) + ' min', 'jugando'], ['✏️', ej.length, 'ejercicios'],
-   ['🎯', pct(aPrimera, ej.length) + '%', 'a la primera'], ['🚀', subidas, subidas === 1 ? 'nivel subido' : 'niveles subidos']]
+   ['🎯', pct(aPrimera, ej.length) + '%', 'a la primera (' + pct(sinAyuda, ej.length) + '% sin ayuda)'], ['🚀', subidas, subidas === 1 ? 'nivel subido' : 'niveles subidos']]
     .forEach(([ic, v, t]) => { const c = el('div', 'dato'); c.append(el('div', 'dato-icono', ic), el('div', 'dato-valor', String(v)), el('div', 'dato-texto', t)); res.appendChild(c); });
 
   // Temas
@@ -171,7 +172,7 @@ function pintar() {
   const hab = {};
   ej.forEach(e => (e.habilidades || []).forEach(h => {
     const x = hab[h] || (hab[h] = { n: 0, ok: 0, ms: 0, ayuda: 0 });
-    x.n++; if (e.acierto) x.ok++; x.ms += e.ms; if (e.ayuda) x.ayuda++;
+    x.n++; if (e.acierto) x.ok++; if (e.acierto && !e.ayuda) x.solo = (x.solo || 0) + 1; x.ms += e.ms; if (e.ayuda) x.ayuda++;
   }));
   const habs = Object.entries(hab).filter(([, x]) => x.n >= 3).sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n);
   const cH = document.getElementById('habilidades'); cH.innerHTML = '';
@@ -180,7 +181,8 @@ function pintar() {
     const p = pct(x.ok, x.n);
     const [estado, icono] = estadoDe(p);
     const seg = Math.round(x.ms / x.n / 1000);
-    cH.appendChild(barra(icono + ' ' + nombreHab(h), p, 100, p + '% · ' + x.n, estado,
+    const solo = pct(x.solo || 0, x.n);
+    cH.appendChild(barra(icono + ' ' + nombreHab(h), p, 100, p + '% a la primera' + (x.ayuda ? ' · ' + solo + '% sin ayuda' : '') + ' · ' + x.n + ' ejercicios', estado,
       nombreHab(h) + ': ' + x.ok + ' de ' + x.n + ' a la primera, ' + seg + ' s en promedio, ayuda en ' + x.ayuda));
   });
 

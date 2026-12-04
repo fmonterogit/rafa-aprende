@@ -70,6 +70,18 @@ const Metricas = (() => {
     });
   }
 
+  // ---------- Partida en curso ----------
+  // Si la app se cierra sin avisar (pasa en celulares), la partida a medias queda guardada
+  // y se registra como incompleta la próxima vez que se abra el sitio.
+  function enCurso(d) { if (!enPrueba()) Rafa.store.set('partida-en-curso', { ...d, t: Date.now() }); }
+  function terminarEnCurso() { try { localStorage.removeItem('rafa:partida-en-curso'); } catch {} }
+  function recuperarEnCurso() {
+    const d = Rafa.store.get('partida-en-curso', null);
+    if (!d) return;
+    terminarEnCurso();
+    partida({ juego: d.juego, nivel: d.nivel, rondas: d.rondas, errores: d.errores, completa: false, ms: d.ms });
+  }
+
   // ---------- Envío a la hoja de Google ----------
   const config = () => ({
     url: Rafa.store.get('hoja-url', ''),
@@ -138,5 +150,8 @@ const Metricas = (() => {
   /** Borra las métricas guardadas en este aparato (no toca la hoja de Google). */
   function borrarLocales() { try { localStorage.removeItem(CLAVE_EVENTOS); } catch {} }
 
-  return { enPrueba, borrarLocales, leer, ejercicio, partida, enviar, config, TEMAS, DE_LETRAS, minutosLetrasHoy, meta, FIGURITAS, figuritas, ganarFigurita, hoy };
+  // Al final, cuando todo lo de arriba ya está definido.
+  try { recuperarEnCurso(); } catch {}
+
+  return { enCurso, terminarEnCurso, enPrueba, borrarLocales, leer, ejercicio, partida, enviar, config, TEMAS, DE_LETRAS, minutosLetrasHoy, meta, FIGURITAS, figuritas, ganarFigurita, hoy };
 })();
