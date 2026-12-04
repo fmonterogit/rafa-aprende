@@ -24,6 +24,8 @@ body {
   background-attachment: fixed;
   color: var(--tinta);
   touch-action: manipulation;
+  overscroll-behavior: none;          /* sin "tirar hacia abajo para recargar" */
+  -webkit-touch-callout: none;        /* sin menú al mantener presionado */
   user-select: none;
   -webkit-user-select: none;
 }
@@ -336,3 +338,9 @@ button { cursor: pointer; border: none; }
 .tabla th { text-align: left; font-size: 13px; opacity: .7; border-bottom: 2px solid #f1edf9; padding: 6px 4px; }
 .tabla td { padding: 6px 4px; border-bottom: 1px solid #f6f3fc; vertical-align: top; }
 .progreso { user-select: text; -webkit-user-select: text; }
+
+/* Instalar como app */
+.instalar { background: #f3f0ff; border-radius: 18px; padding: 10px 14px; margin: 12px 0; }
+.instalar ol { margin: 6px 0; padding-left: 20px; font-size: 15px; }
+.instalar.lista { background: #ebfbee; }
+.modo-prueba-aviso { position: fixed; bottom: 6px; left: 50%; transform: translateX(-50%); z-index: 30; background: #fff3bf; color: #5c3d00; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; pointer-events: none; }

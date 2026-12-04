@@ -9,6 +9,22 @@ const Rafa = (() => {
     set(k, v) { try { localStorage.setItem('rafa:' + k, JSON.stringify(v)); } catch {} },
   };
 
+  // ---------- Protección contra toques accidentales ----------
+  // Evita el zoom con dos dedos y el menú de "mantener presionado". En la página de
+  // progreso (para papá y mamá) se deja todo normal.
+  const esParaPadres = () => document.body && document.body.classList.contains('progreso');
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1 && !esParaPadres()) e.preventDefault(); }, { passive: false });
+  ['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => { if (!esParaPadres()) e.preventDefault(); }, { passive: false }));
+  document.addEventListener('contextmenu', e => { if (!esParaPadres() && !e.target.closest('input')) e.preventDefault(); });
+  // El doble toque para zoom ya lo evita `touch-action: manipulation` en el CSS.
+
+  // ---------- App instalable y sin conexión ----------
+  const scriptActual = document.currentScript && document.currentScript.src;
+  if ('serviceWorker' in navigator && scriptActual && location.protocol !== 'file:') {
+    window.addEventListener('load', () => navigator.serviceWorker.register(new URL('../sw.js', scriptActual)).catch(() => {}));
+  }
+  const comoApp = () => matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true;
+
   // ---------- Números en palabras ----------
   const NUM = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez',
     'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte'];
@@ -359,6 +375,7 @@ const Rafa = (() => {
     jugar.addEventListener('click', () => { activarAudio(); portada.remove(); siguiente(); });
     portada.appendChild(jugar);
     document.body.appendChild(portada);
+    if (M && M.enPrueba()) document.body.appendChild(el('div', 'modo-prueba-aviso', 'Modo prueba · no se registra'));
   }
 
   /** Toma `k` elementos distintos al azar de una lista. */
@@ -373,5 +390,5 @@ const Rafa = (() => {
     return varios([correcta, ...otros], k);
   }
 
-  return { store, NUM, decir, varios, mezclarCon, sonido, activarAudio, confeti, azar, uno, el, opciones, OBJETOS, grupoContable, juego, esperar, nivel, teclado };
+  return { store, NUM, decir, varios, mezclarCon, sonido, activarAudio, confeti, azar, uno, el, opciones, OBJETOS, grupoContable, juego, esperar, nivel, teclado, comoApp };
 })();

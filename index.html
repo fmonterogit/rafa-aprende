@@ -2,8 +2,14 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#fff8e7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rafa aprende">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="description" content="Juegos para aprender jugando.">
 <title>Rafa aprende</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦖</text></svg>">
@@ -97,6 +103,29 @@
     <h2>👨‍👩‍👦 Para papá y mamá</h2>
     <a class="boton-grande secundario boton-progreso" href="progreso.html">📊 Ver progreso de Rafa</a>
 
+    <div class="instalar" id="instalar">
+      <strong>📲 Usar como app</strong>
+      <p class="nota" id="instalar-texto">Instalado como app, el sitio se abre a pantalla completa: sin barra de búsqueda, sin pestañas y sin menú del navegador. Además funciona sin internet.</p>
+      <button class="boton-chico oculto" type="button" id="instalar-boton">Instalar en este teléfono</button>
+      <ol class="oculto" id="instalar-ios">
+        <li>Abre el sitio en <b>Safari</b>.</li>
+        <li>Toca el botón <b>Compartir</b> (cuadrado con flecha ⬆️).</li>
+        <li>Elige <b>Agregar a pantalla de inicio</b>.</li>
+      </ol>
+      <ol class="oculto" id="instalar-android">
+        <li>En Chrome, toca el menú <b>⋮</b> (arriba a la derecha).</li>
+        <li>Elige <b>Agregar a la pantalla principal</b> o <b>Instalar app</b>.</li>
+      </ol>
+    </div>
+
+    <div class="ajuste">
+      <span>Modo prueba (no registrar en este aparato)</span>
+      <div class="selector" data-ajuste="modo-prueba">
+        <button type="button" data-valor="false">No</button>
+        <button type="button" data-valor="true">Sí</button>
+      </div>
+    </div>
+
     <div class="ajuste">
       <span>Meta diaria de letras</span>
       <div class="selector" data-ajuste="meta-letras">
@@ -169,7 +198,7 @@
 <script src="js/perfil.js"></script>
 <script src="js/metricas.js"></script>
 <script>
-  const PREDET = { max: 5, voz: true, colores: 'basicos', letras: 'vocales', formas: 'basicas', mayusculas: true, 'meta-letras': 10 };
+  const PREDET = { max: 5, voz: true, colores: 'basicos', letras: 'vocales', formas: 'basicas', mayusculas: true, 'meta-letras': 10, 'modo-prueba': false };
   document.querySelectorAll('.selector').forEach(sel => {
     const clave = sel.dataset.ajuste;
     const pintar = () => {
@@ -236,6 +265,35 @@
   pintarMeta();
   document.querySelector('[data-ajuste="meta-letras"]').addEventListener('click', () => setTimeout(pintarMeta));
   window.addEventListener('pageshow', () => { pintarNiveles(); pintarMeta(); });
+
+  // ---------- Instalar como app ----------
+  (() => {
+    const caja = document.getElementById('instalar');
+    const texto = document.getElementById('instalar-texto');
+    const boton = document.getElementById('instalar-boton');
+    if (Rafa.comoApp()) {
+      caja.classList.add('lista');
+      texto.textContent = '✅ Estás usando la app instalada: pantalla completa y sin controles del navegador.';
+      return;
+    }
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    let aviso = null;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      aviso = e;
+      boton.classList.remove('oculto');
+      document.getElementById('instalar-android').classList.add('oculto');
+    });
+    boton.addEventListener('click', async () => {
+      if (!aviso) return;
+      aviso.prompt();
+      const r = await aviso.userChoice;
+      if (r.outcome === 'accepted') texto.textContent = '✅ ¡Listo! Busca el ícono 🦖 "Rafa aprende" en la pantalla de inicio.';
+      aviso = null;
+      boton.classList.add('oculto');
+    });
+    document.getElementById(ios ? 'instalar-ios' : 'instalar-android').classList.remove('oculto');
+  })();
 
   // ---------- Hoja de Google ----------
   const $u = document.getElementById('hoja-url'), $k = document.getElementById('hoja-clave'),

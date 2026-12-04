@@ -28,7 +28,11 @@ const Metricas = (() => {
   const guardar = ev => { try { localStorage.setItem(CLAVE_EVENTOS, JSON.stringify(ev.slice(-MAX_LOCAL))); } catch {} };
   const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
+  // "Modo prueba": en este aparato no se registra nada (para que papá o mamá prueben sin mezclar datos).
+  const enPrueba = () => Rafa.store.get('modo-prueba', false);
+
   function registrar(evento) {
+    if (enPrueba()) return null;
     const ev = leer();
     evento.id = nuevoId();
     evento.t = Date.now();
@@ -124,11 +128,15 @@ const Metricas = (() => {
     '🐝', '🐞', '🦜', '🦩', '🐳', '🦈', '🦕', '🦖', '🐲', '🦔', '🦦', '🦥', '🐿️', '🦚'];
   const figuritas = () => Rafa.store.get('figuritas', 0);
   function ganarFigurita() {
+    if (enPrueba()) return null;
     const n = figuritas();
     if (n >= FIGURITAS.length) return null;
     Rafa.store.set('figuritas', n + 1);
     return FIGURITAS[n];
   }
 
-  return { leer, ejercicio, partida, enviar, config, TEMAS, DE_LETRAS, minutosLetrasHoy, meta, FIGURITAS, figuritas, ganarFigurita, hoy };
+  /** Borra las métricas guardadas en este aparato (no toca la hoja de Google). */
+  function borrarLocales() { try { localStorage.removeItem(CLAVE_EVENTOS); } catch {} }
+
+  return { enPrueba, borrarLocales, leer, ejercicio, partida, enviar, config, TEMAS, DE_LETRAS, minutosLetrasHoy, meta, FIGURITAS, figuritas, ganarFigurita, hoy };
 })();

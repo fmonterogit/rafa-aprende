@@ -2,8 +2,14 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#fff8e7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rafa aprende">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex">
 <title>Progreso · Rafa aprende</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📊</text></svg>">
@@ -71,6 +77,13 @@
     <p class="nota">Descarga todo lo registrado en este teléfono.</p>
     <button class="boton-chico" type="button" id="csv">Descargar CSV</button>
     <button class="boton-chico" type="button" id="json">Descargar JSON</button>
+  </section>
+
+  <section class="tarjeta-datos">
+    <h2>🧹 Borrar datos de prueba</h2>
+    <p class="nota">Borra las métricas guardadas en este teléfono (lo que ya llegó a la hoja de Google no se toca). Los niveles y las figuritas se mantienen.</p>
+    <button class="boton-chico" type="button" id="borrar" style="background:#e03131">Borrar métricas de este teléfono</button>
+    <p class="nota" id="borrar-estado"></p>
   </section>
 </div>
 
@@ -259,6 +272,15 @@ document.getElementById('enviar-ya').onclick = async () => {
   pintar();
   document.getElementById('sync').textContent = (r.ok ? 'Enviados: ' + r.enviados + '. ' : 'No se pudo enviar: ' + r.motivo + '. ') + document.getElementById('sync').textContent;
 };
+document.getElementById('borrar').onclick = () => {
+  const b = document.getElementById('borrar');
+  if (b.dataset.confirmar !== '1') { b.dataset.confirmar = '1'; b.textContent = '¿Seguro? Toca otra vez para borrar'; return; }
+  Metricas.borrarLocales();
+  b.dataset.confirmar = ''; b.textContent = 'Borrar métricas de este teléfono';
+  document.getElementById('borrar-estado').textContent = '✅ Borradas.';
+  pintar();
+};
+if (Metricas.enPrueba()) document.querySelector('.titulo-progreso').insertAdjacentHTML('afterend', '<p class="nota" style="text-align:center">🧪 Modo prueba activo: este aparato no está registrando.</p>');
 document.getElementById('periodo').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   dias = Number(b.dataset.dias); Rafa.store.set('progreso-dias', dias); pintar();

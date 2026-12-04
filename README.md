@@ -69,6 +69,12 @@ juegos/*.html       página de cada juego
 2. Crea `js/juegos/<nombre>.js` llamando a `Rafa.juego({ titulo, icono, nueva(ronda, max) { ... } })`. `nueva` devuelve `respuesta`, `opciones`, `instruccion`, `render(escena)` y, si quieres, `frase` y `alAcertar`.
 3. Agrega la tarjeta en `index.html`.
 
+## App instalable y a prueba de toques
+
+- `manifest.webmanifest` + `sw.js`: se instala como app (pantalla completa, sin barra ni pestañas del navegador) y funciona sin internet. El service worker siempre busca primero la versión más nueva.
+- En los juegos no hay zoom con dos dedos, ni menú de "mantener presionado", ni "tirar para recargar".
+- "Modo prueba" en el panel: ese aparato deja de registrar métricas, para que papá o mamá prueben sin mezclar datos.
+
 ## Probar en local
 
 ```
